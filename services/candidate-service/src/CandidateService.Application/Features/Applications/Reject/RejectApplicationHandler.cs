@@ -5,14 +5,18 @@ using MediatR;
 namespace CandidateService.Application.Features.Applications.Reject;
 
 public sealed class RejectApplicationHandler
-    : IRequestHandler<RejectApplicationCommand, ApplicationResponse?>
+    : ApplicationTransitionHandlerBase,
+      IRequestHandler<RejectApplicationCommand, ApplicationResponse?>
 {
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
 
     public RejectApplicationHandler(
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ICandidateRepository candidates,
+        INotificationRepository notifications)
+        : base(candidates, notifications)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -30,6 +34,8 @@ public sealed class RejectApplicationHandler
         application.Reject();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        await NotifyCandidateAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -55,4 +55,10 @@ export const queryKeys = {
 
         list: (filters?: object) => [...queryKeys.applications.all, "list", filters] as const,
     },
+
+    notifications: {
+        all: ["notifications"] as const,
+
+        mine: ["notifications", "mine"] as const,
+    },
 };

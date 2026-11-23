@@ -5,14 +5,18 @@ using MediatR;
 namespace CandidateService.Application.Features.Applications.Offer;
 
 public sealed class OfferApplicationHandler
-    : IRequestHandler<OfferApplicationCommand, ApplicationResponse?>
+    : ApplicationTransitionHandlerBase,
+      IRequestHandler<OfferApplicationCommand, ApplicationResponse?>
 {
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
 
     public OfferApplicationHandler(
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ICandidateRepository candidates,
+        INotificationRepository notifications)
+        : base(candidates, notifications)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -30,6 +34,8 @@ public sealed class OfferApplicationHandler
         application.Offer();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        await NotifyCandidateAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

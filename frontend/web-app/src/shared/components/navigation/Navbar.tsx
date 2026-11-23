@@ -11,6 +11,7 @@ import {
 
 import { useLayoutStore } from "@/shared/store/layoutStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useNavigate } from "react-router-dom";
 
 export function Navbar() {
@@ -36,21 +37,25 @@ export function Navbar() {
             </Button>
 
             {user && (
-                <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <Button variant="ghost" className="cursor-pointer">
-                            {user.fullName}
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem disabled>{user.email}</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleLogout}>
-                            <LogOut className="mr-2 h-4 w-4" />
-                            Logout
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-1">
+                    <NotificationBell />
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <Button variant="ghost" className="cursor-pointer">
+                                {user.fullName}
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem disabled>{user.email}</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={handleLogout}>
+                                <LogOut className="mr-2 h-4 w-4" />
+                                Logout
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             )}
         </header>
     );

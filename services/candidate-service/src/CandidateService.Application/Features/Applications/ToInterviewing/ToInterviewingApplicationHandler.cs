@@ -5,14 +5,18 @@ using MediatR;
 namespace CandidateService.Application.Features.Applications.ToInterviewing;
 
 public sealed class ToInterviewingApplicationHandler
-    : IRequestHandler<ToInterviewingApplicationCommand, ApplicationResponse?>
+    : ApplicationTransitionHandlerBase,
+      IRequestHandler<ToInterviewingApplicationCommand, ApplicationResponse?>
 {
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
 
     public ToInterviewingApplicationHandler(
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ICandidateRepository candidates,
+        INotificationRepository notifications)
+        : base(candidates, notifications)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -30,6 +34,8 @@ public sealed class ToInterviewingApplicationHandler
         application.MoveToInterviewing();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        await NotifyCandidateAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -5,14 +5,18 @@ using MediatR;
 namespace CandidateService.Application.Features.Applications.StartReview;
 
 public sealed class StartReviewApplicationHandler
-    : IRequestHandler<StartReviewApplicationCommand, ApplicationResponse?>
+    : ApplicationTransitionHandlerBase,
+      IRequestHandler<StartReviewApplicationCommand, ApplicationResponse?>
 {
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
 
     public StartReviewApplicationHandler(
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ICandidateRepository candidates,
+        INotificationRepository notifications)
+        : base(candidates, notifications)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -30,6 +34,8 @@ public sealed class StartReviewApplicationHandler
         application.StartReview();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        await NotifyCandidateAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

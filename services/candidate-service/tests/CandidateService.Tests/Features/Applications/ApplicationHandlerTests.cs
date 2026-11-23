@@ -86,9 +86,15 @@ public class OfferApplicationHandlerTests
 {
     private readonly Mock<IJobApplicationRepository> _applications = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
+    private readonly Mock<ICandidateRepository> _candidates = new();
+    private readonly Mock<INotificationRepository> _notifications = new();
 
     private OfferApplicationHandler CreateHandler() =>
-        new(_applications.Object, _unitOfWork.Object);
+        new(
+            _applications.Object,
+            _unitOfWork.Object,
+            _candidates.Object,
+            _notifications.Object);
 
     private static JobApplication InterviewingApplication()
     {
@@ -114,11 +120,16 @@ public class OfferApplicationHandlerTests
     }
 
     [Fact]
-    public async Task Handle_InterviewingApplication_OffersPersistsAndReturnsResponse()
+    public async Task Handle_InterviewingApplication_OffersPersistsAndNotifiesCandidate()
     {
         var application = InterviewingApplication();
         _applications.Setup(x => x.GetByIdAsync(application.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(application);
+
+        // El perfil del candidato ESTA vinculado a un usuario: recibe notificacion.
+        var ownerId = Guid.NewGuid();
+        _candidates.Setup(x => x.GetByIdAsync(application.CandidateId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Candidate.Create("Flujo", "Completo", "flujo@example.com", userId: ownerId));
 
         var result = await CreateHandler().Handle(
             new OfferApplicationCommand(application.Id), CancellationToken.None);
@@ -129,6 +140,40 @@ public class OfferApplicationHandlerTests
         _applications.Verify(
             x => x.UpdateAsync(application, It.IsAny<CancellationToken>()),
             Times.Once);
+
+        // La notificacion se agrega en la MISMA unidad de trabajo.
+        _notifications.Verify(
+            x => x.AddAsync(
+                It.Is<Notification>(n =>
+                    n.UserId == ownerId &&
+                    n.ApplicationId == application.Id &&
+                    n.Message.Contains("Offered")),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+
+        _unitOfWork.Verify(
+            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_UnlinkedProfile_DoesNotNotify()
+    {
+        var application = InterviewingApplication();
+        _applications.Setup(x => x.GetByIdAsync(application.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(application);
+
+        // Perfil sin UserId vinculado: se omite la notificacion.
+        _candidates.Setup(x => x.GetByIdAsync(application.CandidateId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Candidate.Create("Sin", "Vinculo", "sin@example.com"));
+
+        var result = await CreateHandler().Handle(
+            new OfferApplicationCommand(application.Id), CancellationToken.None);
+
+        Assert.NotNull(result);
+        _notifications.Verify(
+            x => x.AddAsync(It.IsAny<Notification>(), It.IsAny<CancellationToken>()),
+            Times.Never);
         _unitOfWork.Verify(
             x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
             Times.Once);

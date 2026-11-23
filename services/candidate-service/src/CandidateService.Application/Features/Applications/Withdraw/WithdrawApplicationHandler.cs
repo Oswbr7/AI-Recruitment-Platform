@@ -5,14 +5,18 @@ using MediatR;
 namespace CandidateService.Application.Features.Applications.Withdraw;
 
 public sealed class WithdrawApplicationHandler
-    : IRequestHandler<WithdrawApplicationCommand, ApplicationResponse?>
+    : ApplicationTransitionHandlerBase,
+      IRequestHandler<WithdrawApplicationCommand, ApplicationResponse?>
 {
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
 
     public WithdrawApplicationHandler(
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ICandidateRepository candidates,
+        INotificationRepository notifications)
+        : base(candidates, notifications)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -30,6 +34,8 @@ public sealed class WithdrawApplicationHandler
         application.Withdraw();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        await NotifyCandidateAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
