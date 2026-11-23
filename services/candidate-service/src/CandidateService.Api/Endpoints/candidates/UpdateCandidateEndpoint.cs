@@ -12,7 +12,8 @@ public sealed class UpdateCandidateEndpoint : IEndpoint
         app.MapPut("/api/candidates/{id:guid}", Handle)
             .WithName("UpdateCandidate")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy =>
+                policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

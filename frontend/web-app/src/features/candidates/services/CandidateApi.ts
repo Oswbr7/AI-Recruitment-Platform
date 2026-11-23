@@ -105,4 +105,22 @@ export const myProfileApi = {
 
         return toCandidate(response.data.data);
     },
+
+    // Campos ausentes conservan su valor actual (el backend hace el merge).
+    async updateMine(request: {
+        firstName?: string;
+        lastName?: string;
+        email?: string;
+        phone?: string;
+        location?: string;
+        headline?: string;
+        summary?: string;
+    }): Promise<Candidate> {
+        const response = await candidatesApi.put<ApiResponse<CandidateResponse>>(
+            "/candidates/me",
+            request,
+        );
+
+        return toCandidate(response.data.data);
+    },
 };

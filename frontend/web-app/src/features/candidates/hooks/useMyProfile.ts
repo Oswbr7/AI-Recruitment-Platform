@@ -30,3 +30,12 @@ export function useCreateMyProfile() {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.candidates.me }),
     });
 }
+
+export function useUpdateMyProfile() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: myProfileApi.updateMine,
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.candidates.me }),
+    });
+}
