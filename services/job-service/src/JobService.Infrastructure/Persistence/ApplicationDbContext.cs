@@ -13,6 +13,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Job> Jobs => Set<Job>();
 
+    public DbSet<JobInsight> JobInsights => Set<JobInsight>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(

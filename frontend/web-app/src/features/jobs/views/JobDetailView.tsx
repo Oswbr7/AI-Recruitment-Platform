@@ -19,6 +19,7 @@ import { useJobDetail } from "../hooks/useJobDetail";
 import { JobStatusBadge } from "../components/badges/JobStatusBadge";
 import { JobActionsMenu } from "../components/actions/JobActionsMenu";
 import { JobSheet } from "../components/sheet";
+import { AiInsightsCard } from "../components/AiInsightsCard";
 
 interface Props {
     id: string;
@@ -163,6 +164,8 @@ export function JobDetailView({ id }: Props) {
                     </div>
                 </CardContent>
             </Card>
+
+            <AiInsightsCard jobId={id} />
 
             {!isCandidate && (
                 <Card>

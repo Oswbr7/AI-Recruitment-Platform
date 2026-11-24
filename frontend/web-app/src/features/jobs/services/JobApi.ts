@@ -74,4 +74,37 @@ export const jobApi = {
 
         return response.data.data;
     },
+
+    async getInsights(id: string): Promise<JobInsight | null> {
+        try {
+            const response = await jobsApi.get<ApiResponse<JobInsight>>(`/jobs/${id}/ai-insights`);
+
+            return response.data.data;
+        } catch (error: any) {
+            if (error?.response?.status === 404) return null;
+            throw error;
+        }
+    },
+
+    async generateInsights(id: string): Promise<JobInsight> {
+        const response = await jobsApi.post<ApiResponse<JobInsight>>(`/jobs/${id}/ai-insights`);
+
+        return response.data.data;
+    },
 };
+
+export interface JobInsight {
+    jobId: string;
+
+    summary: string;
+
+    requiredSkills: string[];
+
+    seniorityEstimate: string;
+
+    interviewFocus: string[];
+
+    model: string;
+
+    createdAt: string;
+}
