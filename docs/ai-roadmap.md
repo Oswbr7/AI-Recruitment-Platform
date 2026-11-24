@@ -1,8 +1,8 @@
-# Plan de IA — Roadmap por etapas + Etapa 1 en detalle (2026-11-23)
+# Plan de IA — Roadmap por etapas (2026-11-23, actualizado 2026-11-24)
 
-> Documento de diseño aprobado. La implementación se ejecuta por etapas, cada una
+> Documento de diseño. La implementación se ejecuta por etapas, cada una
 > visible en la app y documentada con su worklog en `docs/sessions/`.
-> Estado: **Etapa 1 aprobada, pendiente de implementación**.
+> Estado: **Etapa 1 LIVE VERIFICADA con Ollama local (llama3.2)**.
 
 ---
 
@@ -20,7 +20,7 @@ Cada feature de IA del proyecto cumple dos reglas (decisión de aprendizaje, no 
 
 | Etapa | Qué es | Qué se ve funcionando | Estado |
 |---|---|---|---|
-| **1. Cimiento LLM + AI Insights de vacante** | `ILlmClient` + Ollama; de la descripción de una vacante: resumen, skills requeridas, seniority estimada, focos de entrevista — persistido y regenerable | Tarjeta "AI Insights" en el detalle de vacante | ⬜ Aprobada |
+| **1. Cimiento LLM + AI Insights de vacante** | `ILlmClient` + Ollama; de la descripción de una vacante: resumen, skills requeridas, seniority estimada, focos de entrevista — persistido y regenerable | Tarjeta "AI Insights" en el detalle de vacante | ✅ **LIVE VERIFICADA** 2026-11-24 (llama3.2 local, ~11-19s por generación) |
 | **2. Skills estructuradas** | Campo `skills` en candidato y vacante, poblado por IA desde el texto existente → matching gana dimensión real | Skills etiquetadas en perfiles + matching v2 | ⬜ |
 | **3. CV upload + parsing** | `StorageOptions` (preparado desde Epic-006): subir PDF/DOCX → extraer texto → IA estructura el perfil | "Subir CV" creando candidato | ⬜ |
 | **4. Matching v2 en backend** | Scoring con skills + opción de re-ranking por LLM, **medido contra el baseline determinístico** | Matching con comparativa antes/después | ⬜ |
