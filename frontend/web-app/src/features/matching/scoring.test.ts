@@ -15,6 +15,7 @@ function jobFixture(overrides: Partial<Job> = {}): Job {
         employmentType: "FullTime",
         experienceLevel: "MidLevel",
         remoteType: "OnSite",
+        skills: [".NET", "PostgreSQL", "Docker"],
         salaryMin: 3000,
         salaryMax: 5000,
         currency: "USD",
@@ -36,6 +37,7 @@ function candidateFixture(overrides: Partial<Candidate> = {}): Candidate {
         summary: "Backend developer with API experience",
         yearsOfExperience: 4,
         expectedSalary: 4000,
+        skills: [".NET", "PostgreSQL", "React"],
         stage: "Applied",
         status: "Active",
         createdAt: new Date(),
@@ -48,12 +50,54 @@ describe("scoreCandidate", () => {
     it("match fuerte: maxima ubicacion, experiencia, salario, pipeline y keywords", () => {
         const b = scoreCandidate(jobFixture(), candidateFixture());
 
-        expect(b.location).toBe(25); // misma ciudad
-        expect(b.experience).toBe(25); // 4 años >= 3 requeridos (MidLevel)
-        expect(b.salary).toBe(20); // 4000 dentro de [3000, 5000]
+        expect(b.location).toBe(20); // misma ciudad
+        expect(b.experience).toBe(20); // 4 años >= 3 requeridos (MidLevel)
+        expect(b.salary).toBe(15); // 4000 dentro de [3000, 5000]
         expect(b.pipeline).toBe(15); // Applied
-        expect(b.keywords).toBe(15); // "backend", "developer", "api"...
-        expect(b.total).toBe(100);
+        expect(b.keywords).toBe(10); // "backend", "developer", "with", "experience"
+        expect(b.skills).toBe(10); // Jaccard: {.NET, PG} ∩ → 2/4 × 20 = 10
+        expect(b.total).toBe(90);
+    });
+
+    it("skills identicas puntuan el maximo de la dimension", () => {
+        const b = scoreCandidate(
+            jobFixture(),
+            candidateFixture({ skills: [".NET", "PostgreSQL", "Docker"] }),
+        );
+
+        expect(b.skills).toBe(20); // Jaccard = 1
+    });
+
+    it("skills sin solapamiento puntuan cero", () => {
+        const b = scoreCandidate(
+            jobFixture(),
+            candidateFixture({ skills: ["Figma", "Photoshop"] }),
+        );
+
+        expect(b.skills).toBe(0);
+    });
+
+    it("skills ausentes puntuan neutral, nunca penalizan", () => {
+        const sinJobSkills = scoreCandidate(jobFixture({ skills: [] }), candidateFixture());
+
+        const sinCandidateSkills = scoreCandidate(jobFixture(), candidateFixture({ skills: [] }));
+
+        expect(sinJobSkills.skills).toBe(10);
+        expect(sinCandidateSkills.skills).toBe(10);
+    });
+
+    it("las skills de la IA cambian el ranking", () => {
+        // Mismo perfil, una con skills alineadas y otra sin alinear.
+        const aligned = candidateFixture({ id: "aligned" });
+        const misaligned = candidateFixture({
+            id: "misaligned",
+            skills: ["Figma", "Photoshop"],
+        });
+
+        const ranked = rankCandidates(jobFixture(), [misaligned, aligned]);
+
+        expect(ranked[0].candidate.id).toBe("aligned");
+        expect(ranked[0].score).toBeGreaterThan(ranked[1].score);
     });
 
     it("datos ausentes del candidato puntuan neutral, nunca penalizan", () => {
@@ -69,8 +113,8 @@ describe("scoreCandidate", () => {
             }),
         );
 
-        expect(b.experience).toBe(10);
-        expect(b.salary).toBe(10);
+        expect(b.experience).toBe(8);
+        expect(b.salary).toBe(8);
         expect(b.keywords).toBe(0);
     });
 
@@ -80,7 +124,7 @@ describe("scoreCandidate", () => {
             candidateFixture({ location: "Buenos Aires, Argentina" }),
         );
 
-        expect(b.location).toBe(5);
+        expect(b.location).toBe(4);
     });
 
     it("vacante remota acepta cualquier ubicacion", () => {
@@ -93,8 +137,8 @@ describe("scoreCandidate", () => {
             candidateFixture({ location: undefined }),
         );
 
-        expect(withLocation.location).toBe(20);
-        expect(withoutLocation.location).toBe(15);
+        expect(withLocation.location).toBe(16);
+        expect(withoutLocation.location).toBe(12);
     });
 
     it("experiencia por debajo del requerido puntua bajo", () => {
@@ -103,13 +147,13 @@ describe("scoreCandidate", () => {
             candidateFixture({ yearsOfExperience: 1 }),
         );
 
-        expect(b.experience).toBe(5);
+        expect(b.experience).toBe(4);
     });
 
     it("expectativa salarial arriba del techo puntua bajo", () => {
         const b = scoreCandidate(jobFixture(), candidateFixture({ expectedSalary: 9000 }));
 
-        expect(b.salary).toBe(5);
+        expect(b.salary).toBe(4);
     });
 
     it("candidato avanzado en el pipeline puntua menos que uno recien aplicado", () => {

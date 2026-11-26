@@ -25,6 +25,8 @@ export interface JobResponse {
 
     status: string;
 
+    skills: string[];
+
     publishedAt: string | null;
 
     closedAt: string | null;

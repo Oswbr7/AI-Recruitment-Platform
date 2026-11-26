@@ -28,6 +28,8 @@ public sealed class JobResponse
 
     public string Status { get; init; } = string.Empty;
 
+    public List<string> Skills { get; init; } = [];
+
     public DateTime? PublishedAt { get; init; }
 
     public DateTime? ClosedAt { get; init; }

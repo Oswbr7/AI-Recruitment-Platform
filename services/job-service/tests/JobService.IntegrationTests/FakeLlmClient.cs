@@ -1,4 +1,4 @@
-using JobService.Application.Abstractions.AI;
+using BuildingBlocks.Application.Abstractions.AI;
 
 namespace JobService.IntegrationTests;
 
@@ -12,6 +12,7 @@ public sealed class FakeLlmClient : ILlmClient
         {
           "summary": "Vacante senior de backend para un equipo de plataforma.",
           "requiredSkills": [".NET", "PostgreSQL", "Docker"],
+          "skills": [".NET", "PostgreSQL", "Docker"],
           "seniorityEstimate": "Senior",
           "interviewFocus": ["Arquitectura limpia", "Diseño de APIs", "Testing"]
         }

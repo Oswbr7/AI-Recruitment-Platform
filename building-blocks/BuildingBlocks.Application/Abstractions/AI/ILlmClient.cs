@@ -1,4 +1,4 @@
-namespace JobService.Application.Abstractions.AI;
+namespace BuildingBlocks.Application.Abstractions.AI;
 
 /// <summary>
 /// Cliente LLM abstraído: la única puerta de la lógica de negocio hacia la

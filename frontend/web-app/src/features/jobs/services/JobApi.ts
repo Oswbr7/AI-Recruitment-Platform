@@ -91,6 +91,12 @@ export const jobApi = {
 
         return response.data.data;
     },
+
+    async extractSkills(id: string): Promise<Job> {
+        const response = await jobsApi.post<ApiResponse<JobResponse>>(`/jobs/${id}/extract-skills`);
+
+        return toJob(response.data.data);
+    },
 };
 
 export interface JobInsight {

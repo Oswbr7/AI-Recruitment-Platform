@@ -50,6 +50,8 @@ export interface Candidate {
 
     currency?: string;
 
+    skills: string[];
+
     stage: CandidateStage;
 
     status: CandidateStatus;

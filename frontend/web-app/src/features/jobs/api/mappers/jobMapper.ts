@@ -21,6 +21,8 @@ export function toJob(response: JobResponse): Job {
 
         remoteType: response.remoteType as Job["remoteType"],
 
+        skills: response.skills ?? [],
+
         salaryMin: response.salaryMin ?? undefined,
 
         salaryMax: response.salaryMax ?? undefined,

@@ -22,6 +22,7 @@ public static class JobResponseExtensions
             Currency = job.Currency,
             CompanyId = job.CompanyId,
             Status = job.Status.ToString(),
+            Skills = job.Skills,
             PublishedAt = job.PublishedAt,
             ClosedAt = job.ClosedAt,
             CreatedAt = job.CreatedAt,

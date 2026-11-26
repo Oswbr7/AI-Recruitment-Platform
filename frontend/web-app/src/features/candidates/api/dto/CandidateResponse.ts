@@ -35,6 +35,8 @@ export interface CandidateResponse {
 
     status: string;
 
+    skills: string[];
+
     createdAt: string;
 
     updatedAt: string;

@@ -73,6 +73,10 @@ namespace JobService.Infrastructure.Migrations
                     b.Property<decimal?>("SalaryMin")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Skills")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 

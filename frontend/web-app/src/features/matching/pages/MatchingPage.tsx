@@ -51,11 +51,12 @@ function MatchRow({ rank, match }: { rank: number; match: CandidateMatch }) {
             </TableCell>
 
             <TableCell className="text-sm text-muted-foreground">
-                <div>Location {breakdown.location}/25</div>
-                <div>Experience {breakdown.experience}/25</div>
-                <div>Salary {breakdown.salary}/20</div>
+                <div>Location {breakdown.location}/20</div>
+                <div>Experience {breakdown.experience}/20</div>
+                <div>Salary {breakdown.salary}/15</div>
                 <div>Pipeline {breakdown.pipeline}/15</div>
-                <div>Keywords {breakdown.keywords}/15</div>
+                <div>Keywords {breakdown.keywords}/10</div>
+                <div>Skills {breakdown.skills}/20</div>
             </TableCell>
 
             <TableCell className="text-sm">

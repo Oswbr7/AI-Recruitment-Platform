@@ -55,6 +55,8 @@ export interface Job {
 
     remoteType?: RemoteType;
 
+    skills: string[];
+
     salaryMin?: number;
 
     salaryMax?: number;

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useCandidateDetail } from "../hooks/useCandidateDetail";
 import { useCandidateNotes } from "../hooks/useCandidateNotes";
+import { extractCandidateSkills } from "../services/CandidateApi";
 import { CandidateStageBadge } from "../components/badges/CandidateStageBadge";
 import { CandidateStatusBadge } from "../components/badges/CandidateStatusBadge";
 import { CandidateActionsMenu } from "../components/actions/CandidateActionsMenu";
@@ -15,6 +16,10 @@ import { CandidateSheet } from "../components/sheet";
 import { CandidateTimeline } from "../components/timeline/CandidateTimeline";
 import { CandidateNotesSection } from "../components/notes/CandidateNotesSection";
 import { PlaceholderSection } from "@/shared/components/PlaceholderSection";
+import { SkillsSection } from "@/shared/components/skills/SkillsSection";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/shared/query/queryKeys";
+import { toast } from "sonner";
 
 interface Props {
     id: string;
@@ -26,6 +31,13 @@ export function CandidateDetailView({ id }: Props) {
     const [editOpen, setEditOpen] = useState(false);
 
     const { data: candidate, isLoading, isError } = useCandidateDetail(id);
+
+    const queryClient = useQueryClient();
+    const extractSkills = useMutation({
+        mutationFn: () => extractCandidateSkills(id),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: queryKeys.candidates.detail(id) }),
+    });
 
     const { data: notes } = useCandidateNotes(id);
 
@@ -133,7 +145,21 @@ export function CandidateDetailView({ id }: Props) {
             <CandidateNotesSection candidateId={candidate.id} />
 
             <div className="grid gap-6 sm:grid-cols-3">
-                <PlaceholderSection title="Skills" />
+                <SkillsSection
+                    skills={candidate.skills}
+                    isExtracting={extractSkills.isPending}
+                    onExtract={() =>
+                        extractSkills.mutate(undefined, {
+                            onSuccess: () => toast.success("Skills extracted with AI."),
+                            onError: (error: any) =>
+                                toast.error(
+                                    error?.response?.status === 409
+                                        ? "AI is not enabled. Run Ollama and set Ai:Enabled=true."
+                                        : "Could not extract skills.",
+                                ),
+                        })
+                    }
+                />
 
                 <PlaceholderSection title="Experience" />
 

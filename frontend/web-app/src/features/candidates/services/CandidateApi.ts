@@ -124,3 +124,12 @@ export const myProfileApi = {
         return toCandidate(response.data.data);
     },
 };
+
+// Extracción de skills con IA (Etapa 2, docs/ai-roadmap.md).
+export async function extractCandidateSkills(id: string): Promise<Candidate> {
+    const response = await candidatesApi.post<ApiResponse<CandidateResponse>>(
+        `/candidates/${id}/extract-skills`,
+    );
+
+    return toCandidate(response.data.data);
+}

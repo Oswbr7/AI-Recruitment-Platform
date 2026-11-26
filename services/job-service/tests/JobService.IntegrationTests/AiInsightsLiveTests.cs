@@ -120,6 +120,32 @@ public class AiInsightsLiveTests : IDisposable
         Assert.Equal("llama3.2", data.GetProperty("model").GetString());
     }
 
+    [Fact]
+    public async Task ExtractSkills_WithRealOllama_ReturnsSkillsArray()
+    {
+        if (Environment.GetEnvironmentVariable("OLLAMA_TESTS") != "1")
+            return;
+
+        using var factory = new LiveOllamaApiFactory();
+        using var client = AuthorizedClient(factory);
+
+        var jobId = await CreateJob(client);
+
+        var extract = await client.PostAsync($"/api/jobs/{jobId}/extract-skills", null);
+
+        Assert.Equal(HttpStatusCode.OK, extract.StatusCode);
+
+        using var doc = JsonDocument.Parse(await extract.Content.ReadAsStringAsync());
+        var skills = doc.RootElement
+            .GetProperty("data").GetProperty("skills").EnumerateArray()
+            .Select(x => x.GetString())
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToList();
+
+        Assert.NotEmpty(skills);
+        Assert.True(skills.Count <= 20, "La sanitización tope 20 debe cumplirse.");
+    }
+
     private static HttpClient AuthorizedClient(WebApplicationFactory<Program> factory)
     {
         var key = new SymmetricSecurityKey(

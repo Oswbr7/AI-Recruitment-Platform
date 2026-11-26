@@ -1,4 +1,4 @@
-using JobService.Application.Abstractions.AI;
+using BuildingBlocks.Application.Abstractions.AI;
 using JobService.Application.Features.Jobs.GenerateJobInsights;
 using JobService.Domain.Entities;
 using JobService.Domain.Enums;

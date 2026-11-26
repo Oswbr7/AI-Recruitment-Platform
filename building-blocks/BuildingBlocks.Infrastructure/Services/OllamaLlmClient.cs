@@ -1,8 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using JobService.Application.Abstractions.AI;
+using BuildingBlocks.Application.Abstractions.AI;
 
-namespace JobService.Infrastructure.Services;
+namespace BuildingBlocks.Infrastructure.Services;
 
 /// <summary>
 /// Cliente LLM contra Ollama (localhost:11434). format:"json" fuerza al

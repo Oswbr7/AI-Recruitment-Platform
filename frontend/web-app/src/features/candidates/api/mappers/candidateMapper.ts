@@ -37,6 +37,8 @@ export function toCandidate(response: CandidateResponse): Candidate {
 
         stage: response.stage as Candidate["stage"],
 
+        skills: response.skills ?? [],
+
         status: response.status as Candidate["status"],
 
         createdAt: new Date(response.createdAt),

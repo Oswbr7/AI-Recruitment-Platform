@@ -52,6 +52,14 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
         builder.Property(x => x.Status)
             .HasConversion<int>();
 
+        // Skills como JSON en texto (provider-agnóstico: Npgsql + InMemory).
+        builder.Property(x => x.Skills)
+            .HasConversion(
+                v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
+                v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v)
+                    ?? new List<string>())
+            .HasColumnType("text");
+
         builder.Property(x => x.PublishedAt);
 
         builder.Property(x => x.ClosedAt);

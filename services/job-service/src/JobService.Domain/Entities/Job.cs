@@ -28,6 +28,13 @@ public class Job
 
     public Guid? CompanyId { get; private set; }
 
+    /// <summary>
+    /// Habilidades técnicas requeridas (Etapa 2, docs/ai-roadmap.md). Se
+    /// extraen de la descripción con IA; el matching las usa como dimensión
+    /// estructurada. EF las persiste como JSON (texto) via HasConversion.
+    /// </summary>
+    public List<string> Skills { get; private set; } = [];
+
     public JobStatus Status { get; private set; }
 
     public DateTime? PublishedAt { get; private set; }
@@ -114,6 +121,17 @@ public class Job
     public void AssignCompany(Guid? companyId)
     {
         CompanyId = companyId;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Reemplaza las skills de la vacante (extracción IA o edición manual).
+    /// Recibe la lista ya sanitizada; reemplazar la instancia hace que EF
+    /// detecte el cambio.
+    /// </summary>
+    public void SetSkills(IEnumerable<string> skills)
+    {
+        Skills = skills.ToList();
         UpdatedAt = DateTime.UtcNow;
     }
 

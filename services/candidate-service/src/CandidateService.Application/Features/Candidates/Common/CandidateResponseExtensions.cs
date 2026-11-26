@@ -27,6 +27,7 @@ public static class CandidateResponseExtensions
             Currency = candidate.Currency,
             Stage = candidate.Stage.ToString(),
             Status = candidate.Status.ToString(),
+            Skills = candidate.Skills,
             CreatedAt = candidate.CreatedAt,
             UpdatedAt = candidate.UpdatedAt
         };

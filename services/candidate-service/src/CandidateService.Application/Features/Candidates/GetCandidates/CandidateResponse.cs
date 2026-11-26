@@ -38,6 +38,8 @@ public sealed class CandidateResponse
 
     public string Status { get; init; } = string.Empty;
 
+    public List<string> Skills { get; init; } = [];
+
     public DateTime CreatedAt { get; init; }
 
     public DateTime UpdatedAt { get; init; }

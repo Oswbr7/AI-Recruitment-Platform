@@ -18,6 +18,7 @@ function fixture(overrides: Partial<JobResponse> = {}): JobResponse {
         currency: "USD",
         companyId: "company-1",
         status: "Open",
+        skills: [".NET", "PostgreSQL"],
         publishedAt: "2026-01-01T00:00:00.000Z",
         closedAt: null,
         createdAt: "2026-01-01T00:00:00.000Z",

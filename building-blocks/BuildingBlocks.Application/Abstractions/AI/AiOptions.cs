@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace JobService.Application.Abstractions.AI;
+namespace BuildingBlocks.Application.Abstractions.AI;
 
 /// <summary>
 /// Configuración del cliente LLM (Ollama local por defecto). Enabled=false

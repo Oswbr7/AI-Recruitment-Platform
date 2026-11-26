@@ -10,12 +10,13 @@ import type { ExperienceLevel, Job } from "@/features/jobs/models/Job";
  * cliente no tiene (p.ej. parsing de CV), su lugar natural es un
  * matching-service backend y esta función migra sin cambios de firma.
  *
- * Pesos (total 100):
- *   location      25  remoto / misma ciudad
- *   experience    25  años de experiencia vs. nivel requerido
- *   salary        20  expectativa dentro del rango de la vacante
+ * Pesos (total 100) — v2 con skills estructuradas (Etapa 2, docs/ai-roadmap.md):
+ *   location      20  remoto / misma ciudad
+ *   experience    20  años de experiencia vs. nivel requerido
+ *   salary        15  expectativa dentro del rango de la vacante
  *   pipeline      15  etapa del candidato (más arriba en el pipeline = mejor fit)
- *   keywords      15  solapamiento de términos headline/posición vs. título/descripción
+ *   keywords      10  solapamiento de términos (residual, cuando no hay skills)
+ *   skills        20  solapamiento Jaccard de skills estructuradas (IA)
  */
 export interface MatchBreakdown {
     total: number;
@@ -24,6 +25,7 @@ export interface MatchBreakdown {
     salary: number;
     pipeline: number;
     keywords: number;
+    skills: number;
 }
 
 export interface CandidateMatch {
@@ -65,43 +67,43 @@ function tokens(text: string | undefined): string[] {
 function scoreLocation(job: Job, candidate: Candidate): number {
     if (job.remoteType === "Remote") {
         // La vacante es remota: cualquier ubicación sirve, conocida o no.
-        return candidate.location ? 20 : 15;
+        return candidate.location ? 16 : 12;
     }
 
     const jobTokens = tokens(job.location);
     const candidateTokens = tokens(candidate.location);
 
     if (jobTokens.length === 0 || candidateTokens.length === 0) {
-        return 5;
+        return 4;
     }
 
-    return candidateTokens.some((t) => jobTokens.includes(t)) ? 25 : 5;
+    return candidateTokens.some((t) => jobTokens.includes(t)) ? 20 : 4;
 }
 
 function scoreExperience(job: Job, candidate: Candidate): number {
-    if (!job.experienceLevel) return 10; // vacante sin nivel: neutral
+    if (!job.experienceLevel) return 8; // vacante sin nivel: neutral
 
     const required = REQUIRED_YEARS[job.experienceLevel];
     const years = candidate.yearsOfExperience;
 
-    if (years == null) return 10; // dato ausente: neutral
-    if (years >= required) return 25;
-    if (years >= required - 1) return 15;
-    return 5;
+    if (years == null) return 8; // dato ausente: neutral
+    if (years >= required) return 20;
+    if (years >= required - 1) return 12;
+    return 4;
 }
 
 function scoreSalary(job: Job, candidate: Candidate): number {
     const expected = candidate.expectedSalary;
 
-    if (expected == null) return 10; // dato ausente: neutral
-    if (job.salaryMin == null && job.salaryMax == null) return 10; // rango abierto: neutral
+    if (expected == null) return 8; // dato ausente: neutral
+    if (job.salaryMin == null && job.salaryMax == null) return 8; // rango abierto: neutral
 
     const withinMin = job.salaryMin == null || expected >= job.salaryMin;
     const withinMax = job.salaryMax == null || expected <= job.salaryMax;
 
-    if (withinMin && withinMax) return 20;
-    if (!withinMin) return 10; // pide menos de lo ofrecido: negociable
-    return 5; // pide más del techo: riesgo de fuga
+    if (withinMin && withinMax) return 15;
+    if (!withinMin) return 8; // pide menos de lo ofrecido: negociable
+    return 4; // pide más del techo: riesgo de fuga
 }
 
 function scorePipeline(candidate: Candidate): number {
@@ -127,7 +129,28 @@ function scoreKeywords(job: Job, candidate: Candidate): number {
         if (jobTokens.has(token)) overlap++;
     }
 
-    return Math.min(15, overlap * 5);
+    return Math.min(10, overlap * 4);
+}
+
+/**
+ * Skills estructuradas (Etapa 2): solapamiento Jaccard × 20. Cuando
+ * cualquiera de los dos lados no tiene skills extraídas aún, puntúa
+ * neutral (10) — nunca penaliza por datos ausentes.
+ */
+function scoreSkills(job: Job, candidate: Candidate): number {
+    const jobSkills = new Set(job.skills.map((s) => s.toLowerCase()));
+    const candidateSkills = new Set(candidate.skills.map((s) => s.toLowerCase()));
+
+    if (jobSkills.size === 0 || candidateSkills.size === 0) return 10; // neutral
+
+    let intersection = 0;
+    for (const skill of candidateSkills) {
+        if (jobSkills.has(skill)) intersection++;
+    }
+
+    const union = jobSkills.size + candidateSkills.size - intersection;
+
+    return Math.round((intersection / union) * 20);
 }
 
 export function scoreCandidate(job: Job, candidate: Candidate): MatchBreakdown {
@@ -136,14 +159,16 @@ export function scoreCandidate(job: Job, candidate: Candidate): MatchBreakdown {
     const salary = scoreSalary(job, candidate);
     const pipeline = scorePipeline(candidate);
     const keywords = scoreKeywords(job, candidate);
+    const skills = scoreSkills(job, candidate);
 
     return {
-        total: location + experience + salary + pipeline + keywords,
+        total: location + experience + salary + pipeline + keywords + skills,
         location,
         experience,
         salary,
         pipeline,
         keywords,
+        skills,
     };
 }
 

@@ -14,8 +14,10 @@ import { ApplicationsTable } from "@/features/applications/components/Applicatio
 import { useCandidates } from "@/features/candidates/hooks/useCandidates";
 import { useMyProfile } from "@/features/candidates/hooks/useMyProfile";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { SkillsSection } from "@/shared/components/skills/SkillsSection";
 
 import { useJobDetail } from "../hooks/useJobDetail";
+import { useExtractJobSkills } from "../hooks/useJobInsights";
 import { JobStatusBadge } from "../components/badges/JobStatusBadge";
 import { JobActionsMenu } from "../components/actions/JobActionsMenu";
 import { JobSheet } from "../components/sheet";
@@ -43,6 +45,7 @@ export function JobDetailView({ id }: Props) {
     const { data: myProfile } = useMyProfile();
     const { data: myApplications } = useMyApplications();
     const submitApplication = useSubmitApplication();
+    const extractSkills = useExtractJobSkills(id);
 
     const isCandidate = role === "Candidate";
     const alreadyApplied = isCandidate && (myApplications?.items ?? []).some((a) => a.jobId === id);
@@ -162,6 +165,22 @@ export function JobDetailView({ id }: Props) {
 
                         <p className="mt-1 whitespace-pre-wrap text-sm">{job.description}</p>
                     </div>
+
+                    <SkillsSection
+                        skills={job.skills}
+                        isExtracting={extractSkills.isPending}
+                        onExtract={() =>
+                            extractSkills.mutate(undefined, {
+                                onSuccess: () => toast.success("Skills extracted with AI."),
+                                onError: (error: any) =>
+                                    toast.error(
+                                        error?.response?.status === 409
+                                            ? "AI is not enabled. Run Ollama and set Ai:Enabled=true."
+                                            : "Could not extract skills.",
+                                    ),
+                            })
+                        }
+                    />
                 </CardContent>
             </Card>
 

@@ -23,3 +23,13 @@ export function useGenerateJobInsights(jobId: string | undefined) {
             }),
     });
 }
+
+export function useExtractJobSkills(jobId: string | undefined) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => jobApi.extractSkills(jobId!),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: queryKeys.jobs.detail(jobId ?? "") }),
+    });
+}

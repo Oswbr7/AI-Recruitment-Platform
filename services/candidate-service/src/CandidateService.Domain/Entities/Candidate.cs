@@ -43,6 +43,13 @@ public class Candidate
     /// </summary>
     public Guid? UserId { get; private set; }
 
+    /// <summary>
+    /// Habilidades técnicas del candidato (Etapa 2, docs/ai-roadmap.md). Se
+    /// extraen con IA de headline/summary/experiencia; el matching las usa
+    /// como dimensión estructurada. EF las persiste como JSON (texto).
+    /// </summary>
+    public List<string> Skills { get; private set; } = [];
+
     public CandidateStage Stage { get; private set; }
 
     public CandidateStatus Status { get; private set; }
@@ -184,6 +191,16 @@ public class Candidate
         ExpectedSalary = expectedSalary;
         Currency = currency;
 
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Reemplaza las skills del candidato (extracción IA o edición).
+    /// Reemplazar la instancia hace que EF detecte el cambio.
+    /// </summary>
+    public void SetSkills(IEnumerable<string> skills)
+    {
+        Skills = skills.ToList();
         UpdatedAt = DateTime.UtcNow;
     }
 

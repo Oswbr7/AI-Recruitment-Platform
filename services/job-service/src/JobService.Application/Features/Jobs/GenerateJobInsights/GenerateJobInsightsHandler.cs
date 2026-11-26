@@ -1,5 +1,5 @@
 using System.Text.Json;
-using JobService.Application.Abstractions.AI;
+using BuildingBlocks.Application.Abstractions.AI;
 using JobService.Application.Features.Jobs.GetJobInsights;
 using JobService.Domain.Entities;
 using JobService.Domain.Repositories;

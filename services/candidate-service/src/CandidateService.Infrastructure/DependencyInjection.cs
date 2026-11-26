@@ -1,4 +1,5 @@
 using BuildingBlocks.Infrastructure.Health;
+using BuildingBlocks.Infrastructure.Services;
 using CandidateService.Domain.Repositories;
 using CandidateService.Infrastructure.Persistence;
 using CandidateService.Infrastructure.Persistence.Repositories;
@@ -29,6 +30,10 @@ public static class DependencyInjection
         services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // IA de la plataforma (Etapa 2, docs/ai-roadmap.md): extrae skills
+        // con el cimiento LLM compartido en BuildingBlocks.
+        services.AddPlatformAi(configuration);
 
         services.AddHealthChecks().AddPlatformDatabaseCheck(connectionString);
 

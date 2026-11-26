@@ -1,5 +1,5 @@
 using BuildingBlocks.Infrastructure.Options;
-using JobService.Application.Abstractions.AI;
+using BuildingBlocks.Application.Abstractions.AI;
 using JobService.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
