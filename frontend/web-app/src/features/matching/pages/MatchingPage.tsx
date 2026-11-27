@@ -1,5 +1,9 @@
 import { useState } from "react";
 
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+
 import { PageContainer } from "@/shared/components/page/PageContainer";
 import { PageHeader } from "@/shared/components/page/PageHeader";
 import { LoadingSpinner } from "@/shared/components/loading/LoadingSpinner";
@@ -14,8 +18,10 @@ import {
     TableRow,
 } from "@/components/ui/table";
 
-import { useJobMatches } from "../hooks/useJobMatches";
+import { useJobMatches, useAiRerank } from "../hooks/useJobMatches";
 import type { CandidateMatch } from "../scoring";
+import type { RerankResult } from "../services/MatchingApi";
+import { RerankComparison } from "../components/RerankComparison";
 
 function scoreBadgeClass(score: number): string {
     if (score >= 75)
@@ -71,12 +77,34 @@ function MatchRow({ rank, match }: { rank: number; match: CandidateMatch }) {
         </TableRow>
     );
 }
-
 export function MatchingPage() {
     const [selectedJobId, setSelectedJobId] = useState<string | undefined>();
+    const [rerankResult, setRerankResult] = useState<RerankResult | null>(null);
+
     const { jobsQuery, jobQuery, candidatesQuery, jobId, matches } = useJobMatches(selectedJobId);
 
+    const aiRerank = useAiRerank();
+
     const isLoading = jobsQuery.isLoading || jobQuery.isLoading || candidatesQuery.isLoading;
+
+    function handleAiRerank() {
+        if (!jobQuery.data) return;
+
+        const top10 = matches.slice(0, 10).map((m) => m.candidate.id);
+
+        aiRerank.mutate(
+            { job: jobQuery.data, candidateIds: top10 },
+            {
+                onSuccess: (result) => setRerankResult(result),
+                onError: (error: any) =>
+                    toast.error(
+                        error?.response?.status === 409
+                            ? "AI is not enabled. Run Ollama and set Ai:Enabled=true."
+                            : "Could not re-rank with AI.",
+                    ),
+            },
+        );
+    }
 
     return (
         <PageContainer>
@@ -108,6 +136,17 @@ export function MatchingPage() {
                         {matches.length} candidates ranked
                     </span>
                 )}
+
+                {matches.length > 0 && jobQuery.data && !rerankResult && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={aiRerank.isPending}
+                        onClick={handleAiRerank}
+                    >
+                        {aiRerank.isPending ? "AI ranking… (~60s)" : "Re-rank top 10 with AI"}
+                    </Button>
+                )}
             </div>
 
             {isLoading ? (
@@ -116,6 +155,12 @@ export function MatchingPage() {
                 <EmptyState
                     title="No candidates to rank"
                     description="Add candidates or pick a job with requirements to see matches."
+                />
+            ) : rerankResult ? (
+                <RerankComparison
+                    deterministic={matches}
+                    rerank={rerankResult}
+                    onBack={() => setRerankResult(null)}
                 />
             ) : (
                 <div className="rounded-lg border">

@@ -31,6 +31,16 @@ public class CandidateRepository : ICandidateRepository
             .FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
     }
 
+    public async Task<List<Candidate>> GetByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Candidates
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<(List<Candidate> Items, int TotalCount)> GetPagedAsync(
         int page,
         int pageSize,
