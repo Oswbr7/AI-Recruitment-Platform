@@ -5,6 +5,17 @@
     <Project Path="building-blocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/services/" />
+  <Folder Name="/services/ai-service/" />
+  <Folder Name="/services/ai-service/src/">
+    <Project Path="services/ai-service/src/AiService.Api/AiService.Api.csproj" />
+    <Project Path="services/ai-service/src/AiService.Application/AiService.Application.csproj" />
+    <Project Path="services/ai-service/src/AiService.Domain/AiService.Domain.csproj" />
+    <Project Path="services/ai-service/src/AiService.Infrastructure/AiService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/ai-service/tests/">
+    <Project Path="services/ai-service/tests/AiService.IntegrationTests/AiService.IntegrationTests.csproj" />
+    <Project Path="services/ai-service/tests/AiService.Tests/AiService.Tests.csproj" />
+  </Folder>
   <Folder Name="/services/auth-service/" />
   <Folder Name="/services/auth-service/src/">
     <Project Path="services/auth-service/src/AuthService.Api/AuthService.Api.csproj" />

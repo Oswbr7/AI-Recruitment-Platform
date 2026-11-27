@@ -23,6 +23,8 @@ images:
     newName: ghcr.io/CHANGE_ME/ai-recruitment/auth-service
   - name: ghcr.io/example/ai-recruitment/job-service
     newName: ghcr.io/CHANGE_ME/ai-recruitment/job-service
+  - name: ghcr.io/example/ai-recruitment/ai-service
+    newName: ghcr.io/CHANGE_ME/ai-recruitment/ai-service
   - name: ghcr.io/example/ai-recruitment/candidate-service
     newName: ghcr.io/CHANGE_ME/ai-recruitment/candidate-service
   - name: ghcr.io/example/ai-recruitment/company-service

@@ -13,6 +13,7 @@ resources:
   - auth-service.yaml
   - job-service.yaml
   - candidate-service.yaml
+  - ai-service.yaml
   - company-service.yaml
   - interview-service.yaml
   - frontend.yaml

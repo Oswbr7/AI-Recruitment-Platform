@@ -21,6 +21,7 @@ import { MatchingPage } from "@/features/matching/pages/MatchingPage";
 import { UsersAdminPage } from "@/features/users/pages/UsersAdminPage";
 import { ApplicationsPage } from "@/features/applications/pages/ApplicationsPage";
 import { MyApplicationsPage } from "@/features/applications/pages/MyApplicationsPage";
+import { SemanticSearchPage } from "@/features/search/pages/SemanticSearchPage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 
 // Showcase interno de componentes: SOLO disponible en desarrollo.
@@ -109,6 +110,15 @@ export function AppRouter() {
                     />
 
                     <Route path="my-applications" element={<MyApplicationsPage />} />
+
+                    <Route
+                        path="search"
+                        element={
+                            <ProtectedRoute roles={["Admin", "Recruiter"]}>
+                                <SemanticSearchPage />
+                            </ProtectedRoute>
+                        }
+                    />
 
                     <Route path="settings" element={<SettingsPage />} />
                 </Route>

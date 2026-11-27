@@ -24,7 +24,7 @@ Cada feature de IA del proyecto cumple dos reglas (decisión de aprendizaje, no 
 | **2. Skills estructuradas** | Campo `skills` en candidato y vacante, poblado por IA desde el texto existente → matching gana dimensión real | Skills etiquetadas en perfiles + matching v2 (Jaccard, 6 dimensiones) | ✅ **LIVE VERIFICADA** 2026-11-24 (extracción real 4.3s, ranking cambia con skills) |
 | **3. CV upload + parsing** | `StorageOptions` (preparado desde Epic-006): subir PDF/DOCX → extraer texto → IA estructura el perfil | "Subir CV" + "Parse with AI" en el detalle del candidato | ✅ **LIVE VERIFICADA** 2026-11-24 (parse real 14.2s, identidad preservada) |
 | **4. Matching v2 en backend** | Re-ranking LLM del top-N en candidate-service (perfiles reales), comparado contra el baseline determinístico en la UI (delta por candidato + razones) | Botón "Re-rank with AI" + tabla comparativa det-vs-IA | ✅ **LIVE VERIFICADA** 2026-11-24 (ranking correcto 12.2s; hallazgo: claves duplicadas → prompt reforzado) |
-| **5+. Varias** | Generador de preguntas de entrevista, resumen de feedback, búsqueda semántica (embeddings) | A elección | ⬜ |
+| **5. ai-service + búsqueda semántica** | Sexto microservicio con vector store propio (pgvector 768 dims, nomic-embed-text): indexación por push + búsqueda por similitud coseno | Página "Semantic Search" con % de similitud | ✅ **LIVE VERIFICADA** 2026-11-27 (embeddings reales: 0.719 vs 0.558; SQL pgvector pendiente de Docker) |
 
 ---
 

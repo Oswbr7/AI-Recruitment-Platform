@@ -134,6 +134,9 @@ jobs:
           - image: candidate-service
             dockerfile: services/candidate-service/Dockerfile
             context: .
+          - image: ai-service
+            dockerfile: services/ai-service/Dockerfile
+            context: .
           - image: company-service
             dockerfile: services/company-service/Dockerfile
             context: .

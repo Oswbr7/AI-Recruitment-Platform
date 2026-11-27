@@ -46,6 +46,9 @@ jobs:
           - image: candidate-service
             dockerfile: services/candidate-service/Dockerfile
             context: .
+          - image: ai-service
+            dockerfile: services/ai-service/Dockerfile
+            context: .
           - image: company-service
             dockerfile: services/company-service/Dockerfile
             context: .
@@ -94,3 +97,4 @@ jobs:
             VITE_CANDIDATES_API_URL=${{ vars.VITE_CANDIDATES_API_URL || 'http://localhost:5002/api' }}
             VITE_COMPANIES_API_URL=${{ vars.VITE_COMPANIES_API_URL || 'http://localhost:5003/api' }}
             VITE_INTERVIEWS_API_URL=${{ vars.VITE_INTERVIEWS_API_URL || 'http://localhost:5004/api' }}
+            VITE_AI_API_URL=${{ vars.VITE_AI_API_URL || 'http://localhost:5005/api' }}

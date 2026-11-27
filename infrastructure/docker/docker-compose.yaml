@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: postgres:17
+    # pgvector/pgvector:pg17 = postgres:17 + extensión vector (E5, búsqueda
+    # semántica del ai-service). Drop-in: mismas variables y volumen.
+    image: pgvector/pgvector:pg17
     container_name: recruitment-postgres
     restart: unless-stopped
     environment:
@@ -71,6 +73,11 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
+      # Ollama corre en el HOST: desde el contenedor se alcanza via
+      # host.docker.internal (AI insights + extracción de skills, E1/E2).
+      Ai__Enabled: "true"
+      Ai__BaseUrl: http://host.docker.internal:11434
+      Ai__Model: llama3.2
     depends_on:
       postgres:
         condition: service_healthy
@@ -94,6 +101,10 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
+      # IA: extracción de skills (E2), parse de CV (E3) y re-ranking (E4).
+      Ai__Enabled: "true"
+      Ai__BaseUrl: http://host.docker.internal:11434
+      Ai__Model: llama3.2
     depends_on:
       postgres:
         condition: service_healthy
@@ -150,6 +161,35 @@ services:
       - frontend-network
     restart: unless-stopped
 
+  ai-service:
+    container_name: recruitment-ai-api
+    build:
+      context: ../..
+      dockerfile: services/ai-service/Dockerfile
+    ports:
+      - "5005:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=aiservicedb;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      # Búsqueda semántica (E5): embeddings con nomic-embed-text via Ollama
+      # del HOST (host.docker.internal desde el contenedor).
+      Ai__Enabled: "true"
+      Ai__BaseUrl: http://host.docker.internal:11434
+      Ai__Model: llama3.2
+      Ai__EmbeddingModel: nomic-embed-text
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ai_logs:/app/logs
+    networks:
+      - backend-network
+      - frontend-network
+    restart: unless-stopped
+
   frontend:
     container_name: recruitment-frontend
     build:
@@ -174,6 +214,7 @@ volumes:
   candidate_logs:
   company_logs:
   interview_logs:
+  ai_logs:
 
 networks:
   backend-network:

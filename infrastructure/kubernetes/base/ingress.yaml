@@ -57,6 +57,13 @@ spec:
                 name: interview-service
                 port:
                   number: 80
+          - path: /api/search
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-service
+                port:
+                  number: 80
           # El frontend es el catch-all: todo lo que no sea /api/*.
           - path: /
             pathType: Prefix

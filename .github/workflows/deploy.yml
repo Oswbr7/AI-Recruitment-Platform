@@ -41,7 +41,7 @@ permissions:
   contents: read
 
 env:
-  SERVICES: auth-service job-service candidate-service company-service interview-service
+  SERVICES: auth-service job-service candidate-service company-service interview-service ai-service
 
 jobs:
 

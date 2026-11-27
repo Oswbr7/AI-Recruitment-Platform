@@ -6,6 +6,7 @@ import {
     ClipboardList,
     FileText,
     LayoutDashboard,
+    Search,
     Settings,
     UserCog,
     Users,
@@ -44,6 +45,12 @@ export const navigation: NavItem[] = [
         title: "AI Matching",
         href: "/matching",
         icon: BrainCircuit,
+    },
+    {
+        title: "Semantic Search",
+        href: "/search",
+        icon: Search,
+        roles: ["Admin", "Recruiter"],
     },
     {
         title: "Applications",

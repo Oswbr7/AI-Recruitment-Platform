@@ -19,6 +19,14 @@ public sealed class AiOptions
     [Required]
     public string Model { get; init; } = "llama3.2";
 
+    /// <summary>
+    /// Modelo de embeddings (E5). Los modelos de chat (llama3.2) no generan
+    /// embeddings en este setup; el dedicado nomic-embed-text produce 768
+    /// dimensiones.
+    /// </summary>
+    [Required]
+    public string EmbeddingModel { get; init; } = "nomic-embed-text";
+
     [Range(5, 600)]
     public int TimeoutSeconds { get; init; } = 120;
 }
