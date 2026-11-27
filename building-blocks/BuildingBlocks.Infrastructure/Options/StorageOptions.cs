@@ -1,16 +1,24 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace BuildingBlocks.Infrastructure.Options;
 
 /// <summary>
-/// Reserved for a future file/blob storage feature. Not consumed anywhere yet — scaffold only,
-/// mirroring how OpenTelemetry/Prometheus/Tracing are prepared-but-not-wired in this epic.
+/// Configuración del almacenamiento de archivos (CVs — Etapa 3,
+/// docs/ai-roadmap.md). El placeholder del Epic-006 cobra vida:
+/// provider "local" guarda en disco (dev/demo); S3/Azure Blob quedan como
+/// providers futuros detras de la misma abstracción IFileStorage.
 /// </summary>
 public sealed class StorageOptions
 {
     public const string SectionName = "Storage";
 
-    public string Provider { get; init; } = string.Empty;
+    [Required]
+    public string Provider { get; init; } = "local";
 
-    public string ConnectionString { get; init; } = string.Empty;
+    /// <summary>Ruta base en disco para el provider "local".</summary>
+    [Required]
+    public string LocalPath { get; init; } = "./storage/cvs";
 
-    public string ContainerName { get; init; } = string.Empty;
+    [Range(1, 50)]
+    public int MaxFileSizeMb { get; init; } = 10;
 }

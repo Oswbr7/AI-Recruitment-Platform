@@ -52,6 +52,10 @@ export interface Candidate {
 
     skills: string[];
 
+    cvFileName?: string;
+
+    cvUploadedAt?: Date;
+
     stage: CandidateStage;
 
     status: CandidateStatus;

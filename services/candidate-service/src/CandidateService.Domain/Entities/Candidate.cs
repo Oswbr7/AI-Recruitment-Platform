@@ -50,6 +50,18 @@ public class Candidate
     /// </summary>
     public List<string> Skills { get; private set; } = [];
 
+    /// <summary>
+    /// CV adjunto (Etapa 3, docs/ai-roadmap.md): nombre original, tipo de
+    /// contenido y clave de almacenamiento. Null hasta el primer upload.
+    /// </summary>
+    public string? CvFileName { get; private set; }
+
+    public string? CvContentType { get; private set; }
+
+    public string? CvStorageKey { get; private set; }
+
+    public DateTime? CvUploadedAt { get; private set; }
+
     public CandidateStage Stage { get; private set; }
 
     public CandidateStatus Status { get; private set; }
@@ -201,6 +213,42 @@ public class Candidate
     public void SetSkills(IEnumerable<string> skills)
     {
         Skills = skills.ToList();
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>Adjunta (o reemplaza) el CV del candidato.</summary>
+    public void AttachCv(string fileName, string contentType, string storageKey)
+    {
+        CvFileName = fileName;
+        CvContentType = contentType;
+        CvStorageKey = storageKey;
+        CvUploadedAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Aplica el perfil estructurado que la IA extrajo del CV (Etapa 3):
+    /// headline, summary y experiencia se actualizan si la IA los devolvió;
+    /// nombre y email NO se tocan (identidad controlada por el usuario).
+    /// </summary>
+    public void ApplyCvProfile(
+        string? headline,
+        string? summary,
+        int? yearsOfExperience,
+        IEnumerable<string>? skills)
+    {
+        if (!string.IsNullOrWhiteSpace(headline))
+            Headline = headline;
+
+        if (!string.IsNullOrWhiteSpace(summary))
+            Summary = summary;
+
+        if (yearsOfExperience.HasValue)
+            YearsOfExperience = yearsOfExperience;
+
+        if (skills is not null)
+            Skills = skills.ToList();
+
         UpdatedAt = DateTime.UtcNow;
     }
 

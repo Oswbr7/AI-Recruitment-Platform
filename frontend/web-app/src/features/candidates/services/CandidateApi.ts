@@ -133,3 +133,29 @@ export async function extractCandidateSkills(id: string): Promise<Candidate> {
 
     return toCandidate(response.data.data);
 }
+
+// CV (Etapa 3, docs/ai-roadmap.md): upload multipart, parse con IA y descarga.
+export async function uploadCv(id: string, file: File): Promise<Candidate> {
+    const form = new FormData();
+    form.append("file", file);
+
+    const response = await candidatesApi.post<ApiResponse<CandidateResponse>>(
+        `/candidates/${id}/cv`,
+        form,
+        { headers: { "Content-Type": "multipart/form-data" } },
+    );
+
+    return toCandidate(response.data.data);
+}
+
+export async function parseCv(id: string): Promise<Candidate> {
+    const response = await candidatesApi.post<ApiResponse<CandidateResponse>>(
+        `/candidates/${id}/cv/parse`,
+    );
+
+    return toCandidate(response.data.data);
+}
+
+export function cvDownloadUrl(id: string): string {
+    return `${import.meta.env.VITE_CANDIDATES_API_URL}/candidates/${id}/cv`;
+}

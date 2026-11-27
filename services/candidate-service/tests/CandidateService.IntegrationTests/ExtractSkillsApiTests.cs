@@ -40,7 +40,16 @@ public class ExtractSkillsApiTests : IDisposable
             string userPrompt,
             CancellationToken cancellationToken)
         {
-            return Task.FromResult("""{ "skills": ["React", "TypeScript", "Testing"] }""");
+            // Sirve ambos contratos: extract-skills lee "skills"; parse-cv
+            // lee headline/summary/yearsOfExperience/skills.
+            return Task.FromResult("""
+                {
+                  "headline": "Backend Developer .NET",
+                  "summary": "Desarrollador backend con 6 años de experiencia en .NET y PostgreSQL.",
+                  "yearsOfExperience": 6,
+                  "skills": ["React", "TypeScript", "Testing"]
+                }
+                """);
         }
     }
 

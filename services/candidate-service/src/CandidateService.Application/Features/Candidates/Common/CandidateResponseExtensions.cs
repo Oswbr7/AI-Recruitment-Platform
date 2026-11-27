@@ -28,6 +28,8 @@ public static class CandidateResponseExtensions
             Stage = candidate.Stage.ToString(),
             Status = candidate.Status.ToString(),
             Skills = candidate.Skills,
+            CvFileName = candidate.CvFileName,
+            CvUploadedAt = candidate.CvUploadedAt,
             CreatedAt = candidate.CreatedAt,
             UpdatedAt = candidate.UpdatedAt
         };

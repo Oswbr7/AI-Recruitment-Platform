@@ -37,6 +37,10 @@ export interface CandidateResponse {
 
     skills: string[];
 
+    cvFileName?: string;
+
+    cvUploadedAt?: string;
+
     createdAt: string;
 
     updatedAt: string;

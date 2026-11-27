@@ -40,6 +40,10 @@ public sealed class CandidateResponse
 
     public List<string> Skills { get; init; } = [];
 
+    public string? CvFileName { get; init; }
+
+    public DateTime? CvUploadedAt { get; init; }
+
     public DateTime CreatedAt { get; init; }
 
     public DateTime UpdatedAt { get; init; }

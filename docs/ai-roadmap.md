@@ -22,7 +22,7 @@ Cada feature de IA del proyecto cumple dos reglas (decisión de aprendizaje, no 
 |---|---|---|---|
 | **1. Cimiento LLM + AI Insights de vacante** | `ILlmClient` + Ollama; de la descripción de una vacante: resumen, skills requeridas, seniority estimada, focos de entrevista — persistido y regenerable | Tarjeta "AI Insights" en el detalle de vacante | ✅ **LIVE VERIFICADA** 2026-11-24 (llama3.2 local, ~11-19s por generación) |
 | **2. Skills estructuradas** | Campo `skills` en candidato y vacante, poblado por IA desde el texto existente → matching gana dimensión real | Skills etiquetadas en perfiles + matching v2 (Jaccard, 6 dimensiones) | ✅ **LIVE VERIFICADA** 2026-11-24 (extracción real 4.3s, ranking cambia con skills) |
-| **3. CV upload + parsing** | `StorageOptions` (preparado desde Epic-006): subir PDF/DOCX → extraer texto → IA estructura el perfil | "Subir CV" creando candidato | ⬜ |
+| **3. CV upload + parsing** | `StorageOptions` (preparado desde Epic-006): subir PDF/DOCX → extraer texto → IA estructura el perfil | "Subir CV" + "Parse with AI" en el detalle del candidato | ✅ **LIVE VERIFICADA** 2026-11-24 (parse real 14.2s, identidad preservada) |
 | **4. Matching v2 en backend** | Scoring con skills + opción de re-ranking por LLM, **medido contra el baseline determinístico** | Matching con comparativa antes/después | ⬜ |
 | **5+. Varias** | Generador de preguntas de entrevista, resumen de feedback, búsqueda semántica (embeddings) | A elección | ⬜ |
 
@@ -109,5 +109,21 @@ curl http://localhost:11434/api/tags
 
 ## Registro de decisiones futuras (cuando se ejecuten)
 
-- E2/E3/E4: sus decisiones se documentarán en sus worklogs de sesión (`docs/sessions/`),
+- E4/E5+: sus decisiones se documentarán en sus worklogs de sesión (`docs/sessions/`),
   manteniendo este documento como índice del camino.
+
+## Cuándo extraer un `ai-service` (criterio de arquitectura, 2026-11-24)
+
+El cimiento vive en BuildingBlocks (`ILlmClient` + `AddPlatformAi` + `AddPlatformStorage`)
+porque hoy es stateless y compartido sin duplicación. Se extraerá a un servicio dedicado
+cuando ocurra el PRIMERO de estos triggers:
+
+1. **E5 (embeddings/búsqueda semántica)** — la primera feature con estado propio
+   (vector store + pipeline de indexación): BuildingBlocks es librería, no dueña de datos.
+2. **3+ consumidores con prompts distintos** — los prompts se vuelven activo centralizado.
+3. **Necesidades operativas del LLM**: rate limiting/costo, routing de modelos por tarea,
+   caché de respuestas, fallbacks entre proveedores, escalado independiente.
+
+La transición no toca consumidores: `OllamaLlmClient` se reemplaza por un
+`AiServiceClient` (HTTP) en la misma línea de DI — el mismo patrón de la subida
+a BuildingBlocks en la E2.

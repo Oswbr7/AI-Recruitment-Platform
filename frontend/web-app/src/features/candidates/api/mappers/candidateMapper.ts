@@ -39,6 +39,10 @@ export function toCandidate(response: CandidateResponse): Candidate {
 
         skills: response.skills ?? [],
 
+        cvFileName: response.cvFileName ?? undefined,
+
+        cvUploadedAt: response.cvUploadedAt ? new Date(response.cvUploadedAt) : undefined,
+
         status: response.status as Candidate["status"],
 
         createdAt: new Date(response.createdAt),

@@ -38,6 +38,17 @@ public class CandidateConfiguration : IEntityTypeConfiguration<Candidate>
                     ?? new List<string>())
             .HasColumnType("text");
 
+        builder.Property(x => x.CvFileName)
+            .HasMaxLength(200);
+
+        builder.Property(x => x.CvContentType)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.CvStorageKey)
+            .HasMaxLength(500);
+
+        builder.Property(x => x.CvUploadedAt);
+
         builder.Property(x => x.Phone)
             .HasMaxLength(30);
 

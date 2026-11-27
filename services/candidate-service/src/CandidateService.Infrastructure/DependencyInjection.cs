@@ -1,8 +1,11 @@
 using BuildingBlocks.Infrastructure.Health;
 using BuildingBlocks.Infrastructure.Services;
+using BuildingBlocks.Infrastructure.Storage;
+using CandidateService.Application.Abstractions.Documents;
 using CandidateService.Domain.Repositories;
 using CandidateService.Infrastructure.Persistence;
 using CandidateService.Infrastructure.Persistence.Repositories;
+using CandidateService.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +37,10 @@ public static class DependencyInjection
         // IA de la plataforma (Etapa 2, docs/ai-roadmap.md): extrae skills
         // con el cimiento LLM compartido en BuildingBlocks.
         services.AddPlatformAi(configuration);
+
+        // Almacenamiento de CVs (Etapa 3) + extracción de texto.
+        services.AddPlatformStorage(configuration);
+        services.AddSingleton<ICvTextExtractor, CvTextExtractor>();
 
         services.AddHealthChecks().AddPlatformDatabaseCheck(connectionString);
 
