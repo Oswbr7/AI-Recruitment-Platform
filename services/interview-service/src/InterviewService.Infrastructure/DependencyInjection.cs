@@ -1,4 +1,5 @@
 using BuildingBlocks.Infrastructure.Health;
+using BuildingBlocks.Infrastructure.Services;
 using InterviewService.Domain.Repositories;
 using InterviewService.Infrastructure.Persistence;
 using InterviewService.Infrastructure.Persistence.Repositories;
@@ -26,7 +27,12 @@ public static class DependencyInjection
 
         services.AddScoped<IInterviewRepository, InterviewRepository>();
         services.AddScoped<IInterviewFeedbackRepository, InterviewFeedbackRepository>();
+        services.AddScoped<IInterviewQuestionSetRepository, InterviewQuestionSetRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // IA de la plataforma (E5+, docs/ai-roadmap.md): tercer servicio con
+        // el cimiento — generador de preguntas y resumen de feedback.
+        services.AddPlatformAi(configuration);
 
         services.AddHealthChecks().AddPlatformDatabaseCheck(connectionString);
 

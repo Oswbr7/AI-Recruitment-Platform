@@ -15,6 +15,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<InterviewFeedback> InterviewFeedbacks => Set<InterviewFeedback>();
 
+    public DbSet<InterviewQuestionSet> InterviewQuestionSets => Set<InterviewQuestionSet>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(

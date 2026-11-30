@@ -17,6 +17,7 @@ import { InterviewStatusBadge } from "../components/badges/InterviewStatusBadge"
 import { InterviewActionsMenu } from "../components/actions/InterviewActionsMenu";
 import { InterviewSheet } from "../components/sheet";
 import { InterviewFeedbackSection } from "../components/feedback/InterviewFeedbackSection";
+import { InterviewQuestionsCard } from "../components/questions/InterviewQuestionsCard";
 import { InterviewTimeline } from "../components/timeline/InterviewTimeline";
 
 interface Props {
@@ -146,6 +147,8 @@ export function InterviewDetailView({ id }: Props) {
                     </div>
                 </CardContent>
             </Card>
+
+            <InterviewQuestionsCard interviewId={interview.id} candidate={candidate} job={job} />
 
             <InterviewFeedbackSection interviewId={interview.id} />
 

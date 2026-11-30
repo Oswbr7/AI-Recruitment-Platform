@@ -134,6 +134,35 @@ namespace InterviewService.Infrastructure.Migrations
 
                     b.ToTable("InterviewFeedbacks", (string)null);
                 });
+
+            modelBuilder.Entity("InterviewService.Domain.Entities.InterviewQuestionSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InterviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Questions")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InterviewId")
+                        .IsUnique();
+
+                    b.ToTable("InterviewQuestionSets", (string)null);
+                });
 #pragma warning restore 612, 618
         }
     }

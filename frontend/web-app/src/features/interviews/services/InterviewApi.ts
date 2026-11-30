@@ -78,4 +78,53 @@ export const interviewApi = {
 
         return toInterview(response.data.data);
     },
+
+    // Generador de preguntas con IA (E5+, docs/ai-roadmap.md).
+    async getQuestions(id: string): Promise<InterviewQuestions | null> {
+        try {
+            const response = await interviewsApi.get<ApiResponse<InterviewQuestions>>(
+                `/interviews/${id}/questions`,
+            );
+
+            return response.data.data;
+        } catch (error: any) {
+            if (error?.response?.status === 404) return null;
+            throw error;
+        }
+    },
+
+    async generateQuestions(
+        id: string,
+        enrichment: {
+            candidateHeadline?: string;
+            candidateSkills?: string[];
+            jobTitle?: string;
+            jobSkills?: string[];
+        },
+    ): Promise<InterviewQuestions> {
+        const response = await interviewsApi.post<ApiResponse<InterviewQuestions>>(
+            `/interviews/${id}/questions`,
+            enrichment,
+        );
+
+        return response.data.data;
+    },
 };
+
+export interface InterviewQuestion {
+    question: string;
+
+    category: string;
+
+    difficulty: string;
+}
+
+export interface InterviewQuestions {
+    interviewId: string;
+
+    questions: InterviewQuestion[];
+
+    model: string;
+
+    createdAt: string;
+}
