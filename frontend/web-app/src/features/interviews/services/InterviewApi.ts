@@ -109,7 +109,47 @@ export const interviewApi = {
 
         return response.data.data;
     },
+
+    // Resumen de feedback del candidato con IA (E5+, docs/ai-roadmap.md).
+    async getFeedbackSummary(candidateId: string): Promise<FeedbackSummary | null> {
+        try {
+            const response = await interviewsApi.get<ApiResponse<FeedbackSummary>>(
+                `/candidates/${candidateId}/feedback-summary`,
+            );
+
+            return response.data.data;
+        } catch (error: any) {
+            if (error?.response?.status === 404) return null;
+            throw error;
+        }
+    },
+
+    async generateFeedbackSummary(candidateId: string): Promise<FeedbackSummary> {
+        const response = await interviewsApi.post<ApiResponse<FeedbackSummary>>(
+            `/candidates/${candidateId}/feedback-summary`,
+        );
+
+        return response.data.data;
+    },
 };
+
+export interface FeedbackSummary {
+    candidateId: string;
+
+    summary: string;
+
+    strengths: string[];
+
+    concerns: string[];
+
+    overallRecommendation: string;
+
+    feedbackCount: number;
+
+    model: string;
+
+    createdAt: string;
+}
 
 export interface InterviewQuestion {
     question: string;

@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<IInterviewRepository, InterviewRepository>();
         services.AddScoped<IInterviewFeedbackRepository, InterviewFeedbackRepository>();
         services.AddScoped<IInterviewQuestionSetRepository, InterviewQuestionSetRepository>();
+        services.AddScoped<ICandidateFeedbackSummaryRepository, CandidateFeedbackSummaryRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // IA de la plataforma (E5+, docs/ai-roadmap.md): tercer servicio con

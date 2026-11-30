@@ -18,6 +18,7 @@ import { CandidateNotesSection } from "../components/notes/CandidateNotesSection
 import { PlaceholderSection } from "@/shared/components/PlaceholderSection";
 import { SkillsSection } from "@/shared/components/skills/SkillsSection";
 import { CvSection } from "../components/CvSection";
+import { FeedbackSummaryCard } from "../components/FeedbackSummaryCard";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/query/queryKeys";
 import { toast } from "sonner";
@@ -163,6 +164,8 @@ export function CandidateDetailView({ id }: Props) {
                 />
 
                 <CvSection candidate={candidate} />
+
+                <FeedbackSummaryCard candidateId={candidate.id} />
 
                 <PlaceholderSection title="Experience" />
 

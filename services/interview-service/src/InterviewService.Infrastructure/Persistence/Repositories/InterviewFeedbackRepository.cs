@@ -26,4 +26,18 @@ public class InterviewFeedbackRepository : IInterviewFeedbackRepository
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<InterviewFeedback>> GetByCandidateIdAsync(
+        Guid candidateId,
+        CancellationToken cancellationToken)
+    {
+        return await (
+            from feedback in _context.InterviewFeedbacks.AsNoTracking()
+            join interview in _context.Interviews.AsNoTracking()
+                on feedback.InterviewId equals interview.Id
+            where interview.CandidateId == candidateId
+            orderby feedback.CreatedAt descending
+            select feedback
+        ).ToListAsync(cancellationToken);
+    }
 }
