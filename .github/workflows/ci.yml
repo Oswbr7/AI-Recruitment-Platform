@@ -152,6 +152,9 @@ jobs:
           - image: frontend
             dockerfile: frontend/web-app/Dockerfile
             context: frontend/web-app
+          - image: seed-demo
+            dockerfile: tools/SeedDemo/Dockerfile
+            context: .
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
