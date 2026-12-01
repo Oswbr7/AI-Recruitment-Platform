@@ -2,8 +2,8 @@ import type { User } from "@/features/auth/types";
 import { useAuthStore } from "@/features/auth/store/authStore";
 
 export class SessionService {
-    static login(token: string, user: User) {
-        useAuthStore.getState().login(token, user);
+    static login(token: string, user: User, refreshToken?: string) {
+        useAuthStore.getState().login(token, user, refreshToken);
     }
 
     static logout() {

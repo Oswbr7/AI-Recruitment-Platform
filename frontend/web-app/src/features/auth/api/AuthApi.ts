@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { api } from "@/shared/api/apiClient";
 
 import type { LoginRequest, LoginResponse, RegisterRequest } from "../types";
@@ -23,5 +25,21 @@ export class AuthApi {
         newPassword: string;
     }): Promise<void> {
         await api.post("/auth/change-password", request);
+    }
+
+    // POST /api/auth/refresh — rota el refresh token (C2 auth). Usa un
+    // cliente SIN interceptores para evitar el bucle 401→refresh→401.
+    static async refresh(refreshToken: string): Promise<LoginResponse> {
+        const response = await axios.post<LoginResponse>(
+            `${import.meta.env.VITE_API_URL}/auth/refresh`,
+            { refreshToken },
+        );
+
+        return response.data;
+    }
+
+    // POST /api/auth/logout — revoca el refresh token (idempotente).
+    static async logout(refreshToken: string): Promise<void> {
+        await api.post("/auth/logout", { refreshToken });
     }
 }

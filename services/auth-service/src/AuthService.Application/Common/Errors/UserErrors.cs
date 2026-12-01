@@ -27,4 +27,10 @@ public static class UserErrors
             "User.NotFound",
             "User was not found.",
             ErrorType.NotFound);
+
+    public static readonly Error InvalidRefreshToken =
+        new(
+            "User.InvalidRefreshToken",
+            "The refresh token is invalid, expired or revoked.",
+            ErrorType.Unauthorized);
 }

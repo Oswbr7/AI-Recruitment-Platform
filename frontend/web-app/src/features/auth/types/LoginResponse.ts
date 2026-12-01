@@ -6,4 +6,6 @@ export interface LoginResponse {
     expiresAt: string;
 
     user: User;
+
+    refreshToken: string;
 }

@@ -14,11 +14,13 @@ namespace AuthService.Tests.Features.Auth.Login;
 public class LoginHandlerTests
 {
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<IRefreshTokenRepository> _refreshTokens = new();
     private readonly Mock<IPasswordHasher> _hasher = new();
     private readonly Mock<IJwtProvider> _jwt = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
 
     private LoginHandler CreateHandler() =>
-        new(_users.Object, _hasher.Object, _jwt.Object);
+        new(_users.Object, _refreshTokens.Object, _hasher.Object, _jwt.Object, _unitOfWork.Object);
 
     private static User ExistingUser() =>
         new()
@@ -85,6 +87,18 @@ public class LoginHandlerTests
         Assert.Equal("Juan Pérez", result.User.FullName);
         Assert.Equal(user.Email, result.User.Email);
         Assert.Equal("Recruiter", result.User.Role);
+
+        // C2 auth: el login también emite un refresh token (al cliente el
+        // valor, a la base solo el hash).
+        Assert.False(string.IsNullOrWhiteSpace(result.RefreshToken));
+        _refreshTokens.Verify(
+            x => x.AddAsync(
+                It.Is<AuthService.Domain.Entities.RefreshToken>(t => t.UserId == user.Id),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        _unitOfWork.Verify(
+            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Once);
 
         _jwt.Verify(x => x.Generate(user), Times.Once);
     }

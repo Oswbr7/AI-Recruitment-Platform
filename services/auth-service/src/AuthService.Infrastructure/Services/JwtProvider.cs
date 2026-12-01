@@ -10,7 +10,9 @@ namespace AuthService.Infrastructure.Services;
 
 public class JwtProvider : IJwtProvider
 {
-    private static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(8);
+    // Access token corto: se renueva con el refresh token (7 días) via
+    // POST /api/auth/refresh. Antes vivía 8h sin renovación.
+    private static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(1);
 
     private readonly IConfiguration _configuration;
 

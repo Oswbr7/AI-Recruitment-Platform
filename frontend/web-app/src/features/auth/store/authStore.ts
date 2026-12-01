@@ -6,11 +6,13 @@ import type { User } from "../types";
 type AuthState = {
     accessToken: string | null;
 
+    refreshToken: string | null;
+
     user: User | null;
 
     isAuthenticated: boolean;
 
-    login: (token: string, user: User) => void;
+    login: (token: string, user: User, refreshToken?: string) => void;
 
     logout: () => void;
 };
@@ -20,13 +22,16 @@ export const useAuthStore = create<AuthState>()(
         (set) => ({
             accessToken: null,
 
+            refreshToken: null,
+
             user: null,
 
             isAuthenticated: false,
 
-            login: (token, user) =>
+            login: (token, user, refreshToken) =>
                 set({
                     accessToken: token,
+                    refreshToken: refreshToken ?? null,
                     user,
                     isAuthenticated: true,
                 }),
@@ -34,6 +39,7 @@ export const useAuthStore = create<AuthState>()(
             logout: () =>
                 set({
                     accessToken: null,
+                    refreshToken: null,
                     user: null,
                     isAuthenticated: false,
                 }),
