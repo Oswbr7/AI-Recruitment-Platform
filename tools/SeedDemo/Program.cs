@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using SeedDemo;
 
 // =============================================================================
 // SeedDemo — puebla la plataforma con datos de demostracion A TRAVES de las
@@ -596,24 +597,10 @@ async Task EnsureApplication(
         Console.WriteLine($"[skip] aplicacion {candidateId} -> {jobId} ya existe");
     }
 
-    // Cadena de transiciones hasta el estado objetivo (orden del dominio).
-    var forward = new Dictionary<string, string>
+    // Cadena de transiciones hasta el estado objetivo (lógica pura en
+    // SeedLogic — testeable en tools/SeedDemo.Tests).
+    foreach (var verb in SeedLogic.PlanTransitions(currentStatus, targetStatus))
     {
-        ["Applied"] = "start-review",
-        ["Reviewing"] = "to-interviewing",
-        ["Interviewing"] = "offer",
-    };
-
-    while (!string.Equals(currentStatus, targetStatus, StringComparison.OrdinalIgnoreCase))
-    {
-        var verb = targetStatus.Equals("Rejected", StringComparison.OrdinalIgnoreCase)
-            ? "reject"
-            : targetStatus.Equals("Withdrawn", StringComparison.OrdinalIgnoreCase)
-                ? "withdraw"
-                : forward.GetValueOrDefault(currentStatus)
-                    ?? throw new InvalidOperationException(
-                        $"No hay transicion definida de '{currentStatus}' a '{targetStatus}'.");
-
         var transition = Authorized(HttpMethod.Post,
             $"{config.CandidatesApi}/applications/{applicationId}/{verb}", token);
         var transitioned = await Send(transition, $"transicion {verb} de aplicacion");
