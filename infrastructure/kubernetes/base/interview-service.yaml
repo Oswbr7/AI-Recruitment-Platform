@@ -50,6 +50,13 @@ spec:
                   key: JWT_AUDIENCE
             - name: Cors__AllowedOrigins__0
               value: "http://recruitment.local"
+            # IA via el GATEWAY (ai-service consolidado): DNS del cluster.
+            - name: Ai__Enabled
+              value: "true"
+            - name: Ai__GatewayUrl
+              value: "http://ai-service"
+            - name: Ai__Model
+              value: "llama3.2"
           readinessProbe:
             httpGet:
               path: /health/ready

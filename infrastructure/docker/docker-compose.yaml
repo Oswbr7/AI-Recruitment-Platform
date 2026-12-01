@@ -73,10 +73,10 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
-      # Ollama corre en el HOST: desde el contenedor se alcanza via
-      # host.docker.internal (AI insights + extracción de skills, E1/E2).
+      # IA via el GATEWAY (ai-service consolidado): los servicios no llaman
+      # a Ollama directo — el ai-service es el unico punto de salida.
       Ai__Enabled: "true"
-      Ai__BaseUrl: http://host.docker.internal:11434
+      Ai__GatewayUrl: http://ai-service:8080
       Ai__Model: llama3.2
     depends_on:
       postgres:
@@ -101,9 +101,10 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
-      # IA: extracción de skills (E2), parse de CV (E3) y re-ranking (E4).
+      # IA via el GATEWAY (ai-service consolidado): extracción de skills
+      # (E2), parse de CV (E3) y re-ranking (E4).
       Ai__Enabled: "true"
-      Ai__BaseUrl: http://host.docker.internal:11434
+      Ai__GatewayUrl: http://ai-service:8080
       Ai__Model: llama3.2
     depends_on:
       postgres:
@@ -151,6 +152,11 @@ services:
       Jwt__Key: ${JWT_KEY}
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
+      # IA via el GATEWAY (ai-service consolidado): preguntas de entrevista
+      # y resumen de feedback (E5+).
+      Ai__Enabled: "true"
+      Ai__GatewayUrl: http://ai-service:8080
+      Ai__Model: llama3.2
     depends_on:
       postgres:
         condition: service_healthy

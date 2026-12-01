@@ -27,6 +27,16 @@ public sealed class AiOptions
     [Required]
     public string EmbeddingModel { get; init; } = "nomic-embed-text";
 
+    /// <summary>
+    /// URL del ai-service como gateway LLM (consolidación, docs/ai-roadmap.md).
+    /// Cuando tiene valor, las completion de los servicios consumidores se
+    /// enrutan por el ai-service (POST /api/llm/complete) en vez de llamar a
+    /// Ollama directo — un solo punto para modelo, reintentos, costos y
+    /// fallback de proveedores. El ai-service mismo NO la define (él llama a
+    /// Ollama directo; sin auto-referencia).
+    /// </summary>
+    public string? GatewayUrl { get; init; }
+
     [Range(5, 600)]
     public int TimeoutSeconds { get; init; } = 120;
 }

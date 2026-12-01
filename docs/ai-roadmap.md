@@ -114,6 +114,14 @@ curl http://localhost:11434/api/tags
 
 ## Cuándo extraer un `ai-service` (criterio de arquitectura, 2026-11-24)
 
+> **ACTUALIZACIÓN 2026-11-30: criterio EJECUTADO (parcialmente).** Con 3 consumidores
+> con prompts distintos (job/candidate/interview), el ai-service se consolidó como
+> **gateway LLM**: `POST /api/llm/complete` + `AiServiceLlmClient` config-driven
+> (`Ai:GatewayUrl`) con propagación del JWT del usuario. Los handlers y prompts no
+> cambiaron — solo la línea de DI, como estaba documentado. El gateway habilita:
+> routing de modelos por tarea, logging de costos, fallback de proveedores y rate
+> limiting de IA (siguientes pasos naturales). Worklog: `docs/sessions/2026-11-30-ai-service-gateway.md`.
+
 El cimiento vive en BuildingBlocks (`ILlmClient` + `AddPlatformAi` + `AddPlatformStorage`)
 porque hoy es stateless y compartido sin duplicación. Se extraerá a un servicio dedicado
 cuando ocurra el PRIMERO de estos triggers:
