@@ -3,12 +3,12 @@ name: Continuous Integration
 on:
   push:
     branches:
-      - main
-      - develop
+      - master
   pull_request:
     branches:
-      - develop
-      - main
+      - master
+  # Permite lanzar el CI manualmente desde la UI de Actions (sin push).
+  workflow_dispatch:
 
 permissions:
   contents: read

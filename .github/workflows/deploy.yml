@@ -3,7 +3,7 @@ name: Continuous Deployment
 # Fase 3 del plan CI/CD: despliegue a Kubernetes con Kustomize.
 #
 # Disparos:
-#   - push a main            -> environment "staging" (automatico)
+#   - push a master          -> environment "staging" (automatico)
 #   - tag v* (release)       -> environment "production" (approval manual
 #                               via protection rules del Environment)
 #   - workflow_dispatch      -> despliegue manual al ambiente elegido
@@ -27,7 +27,7 @@ name: Continuous Deployment
 on:
   push:
     branches:
-      - main
+      - master
     tags:
       - "v*"
   workflow_dispatch:
