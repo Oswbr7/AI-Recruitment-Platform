@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <!-- Cobertura de TODOS los assemblies del producto (la leccion del
+               intento fallido: sin Include explicito solo se media un
+               subconjunto). Se excluyen migraciones EF (codigo generado),
+               los propios tests y frameworks. -->
+          <Include>[*]*</Include>
+          <Exclude>[*]*.Tests,[*]*.IntegrationTests,[xunit*]*,[Moq]*,[Microsoft.*]*,[System.*]*,[FluentValidation*]*,[MediatR*]*,[Npgsql*]*,[Pgvector*]*,[Serilog*]*</Exclude>
+          <ExcludeByFile>**/Migrations/**/*.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

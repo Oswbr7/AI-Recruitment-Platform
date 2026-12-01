@@ -73,8 +73,14 @@ jobs:
       - name: Build Solution
         run: dotnet build AIRecruitmentPlatform.slnx --no-restore --configuration Release
 
-      - name: Run Unit Tests
-        run: dotnet test AIRecruitmentPlatform.slnx --no-build --configuration Release
+      - name: Run Unit Tests with Coverage
+        run: dotnet test AIRecruitmentPlatform.slnx --no-build --configuration Release --collect:"XPlat Code Coverage" --settings coverlet.runsettings
+
+      # Gate de cobertura de líneas (C6): la cobertura real medida es ~58%;
+      # el umbral queda en 50% para no bloquear por ruido. Si baja de ahí,
+      # el pipeline falla — subir el umbral conforme crezca la cobertura.
+      - name: Check Coverage Threshold
+        run: node tools/coverage/check-coverage.js 50
 
   # ------------------------------------------------------------------
   frontend-validation:
