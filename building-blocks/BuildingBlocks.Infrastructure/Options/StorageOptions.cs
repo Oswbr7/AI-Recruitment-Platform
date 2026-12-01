@@ -19,6 +19,9 @@ public sealed class StorageOptions
     [Required]
     public string LocalPath { get; init; } = "./storage/cvs";
 
+    /// <summary>Bucket para el provider "s3" (requerido si Provider="s3").</summary>
+    public string? BucketName { get; init; }
+
     [Range(1, 50)]
     public int MaxFileSizeMb { get; init; } = 10;
 }

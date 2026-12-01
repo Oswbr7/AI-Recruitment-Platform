@@ -4,6 +4,7 @@ using BuildingBlocks.Infrastructure.Configuration;
 using BuildingBlocks.Infrastructure.Health;
 using BuildingBlocks.Infrastructure.Logging;
 using BuildingBlocks.Infrastructure.Middlewares;
+using BuildingBlocks.Infrastructure.Observability;
 using BuildingBlocks.Infrastructure.Options;
 using BuildingBlocks.Infrastructure.Security;
 using Microsoft.AspNetCore.Builder;
@@ -41,9 +42,10 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddValidatedOptions<CorsOptions>(configuration, CorsOptions.SectionName);
         builder.Services.AddValidatedOptions<SwaggerOptions>(configuration, SwaggerOptions.SectionName);
         builder.Services.AddValidatedOptions<RateLimitOptions>(configuration, RateLimitOptions.SectionName);
-        // StorageOptions intentionally NOT registered here — unused placeholder for a future feature.
 
         builder.Services.AddPlatformHealthChecks();
+
+        builder.Services.AddPlatformObservability(configuration, serviceName);
 
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

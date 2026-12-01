@@ -36,6 +36,14 @@ public static class WebApplicationExtensions
         app.UseAuthentication();
         app.UseAuthorization();
 
+        // /metrics para Prometheus (anónimo por diseño: el scraper no lleva JWT;
+        // en producción el acceso se restringe a nivel de red/ingress).
+        var observability = app.Configuration
+            .GetSection(ObservabilityOptions.SectionName)
+            .Get<ObservabilityOptions>() ?? new ObservabilityOptions();
+        if (observability.PrometheusEnabled)
+            app.MapPrometheusScrapingEndpoint().AllowAnonymous();
+
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

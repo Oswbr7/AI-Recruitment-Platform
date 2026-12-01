@@ -2,7 +2,7 @@
 
 > Documento generado para servir de contexto completo y preciso del estado real del repositorio, de cara a planificar CI/CD y despliegue en Kubernetes. Refleja el código tal como existe hoy, no las especificaciones originales de los epics (que en varios casos asumían cosas distintas a lo realmente construido).
 >
-> **Última actualización: 2026-11-06** (sesión funcional: roles + AI Matching — ver `docs/sessions/2026-11-06-roles-matching.md`): primer usuario registrado = Admin (regla self-hosted), endpoint Admin-only `PATCH /api/users/{id}/role`, `role` en el `UserSummary` del login; UI de registro (`/register`), guard de roles en rutas (`ProtectedRoute roles`), página de matching determinístico con scoring explicable y desglose. Historial: tests + Fase 3, Fase 2 kubernetes, Fases 0-1 CI/CD.
+> **Última actualización: 2026-12-01** (sesión infra: observabilidad + S3 + deuda K8s — ver `docs/sessions/2026-12-01-infra-observabilidad-s3-k8s.md`): OpenTelemetry + Prometheus en BuildingBlocks (`/metrics` en los 6 servicios, trazas OTLP opt-in), provider S3 para CVs (`Storage:Provider=local|s3`), Component Kustomize para env compartido, TLS+HSTS en el ingress, Job de K8s para el seed. Historial: auth completo + calidad (2026-12-01), gateway ai-service, Etapas 1-5 IA, tests + Fase 3, Fase 2 kubernetes, Fases 0-1 CI/CD.
 
 ## 1. Qué es esto
 
@@ -84,16 +84,18 @@ Todos los servicios (excepto `auth-service` para login/register) requieren JWT B
 ### `BuildingBlocks.Application` (real, todos los servicios lo referencian)
 ```
 Behaviors/{UnhandledExceptionBehavior,LoggingBehavior,ValidationBehavior}.cs
-Common/Errors/{Result,ResultT,Error,ErrorType,ErrorCodes,DomainException}.cs   ← monad de dominio; usada por los handlers de login/register de auth-service (2026-11-02)
+Common/Errors/{DomainException,Error,ErrorType}.cs                             ← estilo de errores unificado (2026-12-01): handlers lanzan DomainException(Error); la monada Common.Errors.Result fue retirada
 Common/Http/{Result,PagedResponse}.cs                                          ← envelope HTTP real, usado por los 5 servicios (Epic-006)
 ```
-⚠️ Hay **dos tipos distintos llamados `Result`** en este mismo assembly, en namespaces distintos (`Common.Errors` vs `Common.Http`) — no confundirlos. El primero es un outcome monad de dominio poco usado; el segundo es el envelope JSON real que ven los endpoints.
+Solo existe un tipo `Result` (el envelope HTTP de `Common.Http`); el monad de dominio `Common.Errors.Result` se retiró en la unificación de estilo de errores (2026-12-01).
 
 ### `BuildingBlocks.Infrastructure` (real, agregado en Epic-006)
 ```
-Options/{JwtOptions,CorsOptions,SwaggerOptions,RateLimitOptions,DatabaseOptions,StorageOptions}.cs
+Options/{JwtOptions,CorsOptions,SwaggerOptions,RateLimitOptions,DatabaseOptions,StorageOptions,ObservabilityOptions}.cs
 Logging/SerilogConfiguration.cs
 Health/HealthCheckExtensions.cs
+Observability/ObservabilityExtensions.cs    ← OpenTelemetry: métricas /metrics (Prometheus) + trazas OTLP opt-in (2026-12-01)
+Storage/{LocalFileStorage,S3FileStorage,StorageExtensions}.cs   ← IFileStorage config-driven: Provider=local|s3 (2026-12-01)
 Correlation/CorrelationIdMiddleware.cs
 Middlewares/{SecurityHeadersMiddleware,GlobalExceptionHandler}.cs
 Security/JwtAuthenticationExtensions.cs
@@ -148,11 +150,11 @@ app.Run();
 | **CORS** | Política `"frontend"`, orígenes desde `Cors:AllowedOrigins` (config/env, nunca `AllowAnyOrigin`). En Development: `http://localhost:5173`. |
 | **Rate Limiting** | Fixed window, 100 requests/60s por IP por defecto, configurable vía `RateLimit:*`. Devuelve 429. |
 | **Response Compression** | gzip + brotli, habilitado también para HTTPS. |
-| **Security Headers** | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`, `X-XSS-Protection`. *(HSTS deliberadamente omitido — solo tiene sentido detrás de un ingress con TLS, pendiente del epic de Kubernetes)*. |
+| **Security Headers** | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`, `X-XSS-Protection`. HSTS vive en el **ingress** (con TLS, desde 2026-12-01) — en la app no tiene sentido sin TLS. |
 | **Errores** | `IExceptionHandler` único (`BuildingBlocks.Infrastructure.Middlewares.GlobalExceptionHandler`) → RFC7807 `ProblemDetails`/`ValidationProblemDetails` (400 validación, 409 `InvalidOperationException`, 500 default). |
 | **Swagger** | Los 5 servicios lo exponen ahora (antes solo 4/5), con esquema de seguridad JWT Bearer, solo en Development. |
 | **API Versioning** | **No implementado** — rutas siguen siendo `/api/jobs` sin prefijo `/v1/`. Decisión deliberada para no romper los API clients del frontend; si se necesita versionado real más adelante, es un cambio de rutas + API clients del frontend, no trivial. |
-| **OpenTelemetry / Prometheus / Distributed Tracing** | **No implementado**, ni siquiera scaffolding real — es explícitamente terreno para el epic de Kubernetes/observabilidad. |
+| **OpenTelemetry / Prometheus** | **Implementado (2026-12-01)** en BuildingBlocks: `AddPlatformObservability(serviceName)` (métricas ASP.NET Core + HttpClient + runtime, expuestas en `/metrics` anónimo para scraping; trazas ASP.NET Core + HttpClient exportadas por OTLP **solo si `Observability:OtlpEndpoint` está configurado** — sin collector, cero costo). Config en `Observability:*`. |
 
 ## 9. Base de datos y migraciones
 
@@ -204,6 +206,7 @@ Multi-stage `node:24-slim` (build: `npm ci && npm run build`) → `nginx:alpine`
 - **Sí hay solución**: `AIRecruitmentPlatform.slnx` (18 proyectos, incluye los 3 `building-blocks`). El workflow `.github/workflows/ci.yml` la usa (corregido el 2026-11-02: antes apuntaba a un `.sln` inexistente e incluía un paso de tests sin ningún test en el repo). Desde 2026-11-06 el CI tiene path filtering por job (`changes` → `backend-validation` / `frontend-validation` / `docker-validation` con build de imágenes sin push y cache GHA), `.github/workflows/cd.yml` publica las 6 imágenes a GHCR (`ghcr.io/<owner>/ai-recruitment/<servicio>`) con tags SHA + latest en cada push a main, y `.github/workflows/deploy.yml` despliega a Kubernetes: push a `main` → environment `staging` (automático), tag `v*` → environment `production` (approval manual vía protection rules), con `workflow_dispatch` manual. El deploy renderiza el overlay con `kubectl kustomize | sed` (sustituye las imágenes al SHA del commit, sin CLI extra), borra los Jobs de migración (inmutables) y espera los `rollout status`. Requiere secrets `KUBECONFIG_STAGING/PRODUCTION` + environments configurados (setup en `infrastructure/kubernetes/README.md`). Sin despliegue real todavía — pendiente de cluster. Los Dockerfiles siguen apuntando a los `.csproj` individuales, lo cual es independiente de la slnx.
 - **`BuildingBlocks.Domain` está vacío** (stub); `BuildingBlocks.Contracts` no existe — no construir sobre la asunción de que tienen contenido real.
 - **`infrastructure/kubernetes/` existe desde 2026-11-06** (Fase 2): Kustomize `base/` + overlays `staging` (namespace `recruitment-staging`, tag `latest`) y `production` (namespace `recruitment`, el CD fija tag SHA). Incluye Postgres en StatefulSet (decisión de aprendizaje — prod real: base gestionada), Secret `recruitment-secrets` creado manualmente (ver `secrets/README.md`), gateway nginx Ingress (`recruitment.local` → `/api/*` por servicio, catch-all → frontend) y Jobs de migración. Walkthrough completo en `infrastructure/kubernetes/README.md`.
+- **Deuda de manifiestos resuelta (2026-12-01)**: el env compartido (JWT + CORS) vive en un **Component Kustomize** (`base/components/platform-env`, inyectado por patch JSON6902 a los 6 Deployments backend — el frontend se excluye por `labelSelector`); el ingress tiene **TLS + HSTS** (secret `recruitment-tls`, creación documentada en el README); y el seed corre como **Job** (`jobs/seed-demo-job.yaml`, a demanda, imagen `seed-demo` de `tools/SeedDemo/Dockerfile` publicada por el CD).
 - **`.env` no se versiona** (está en `.gitignore`); existe `infrastructure/docker/.env.example` y `frontend/web-app/.env.example` como plantilla documentada para un clone fresco. El Dockerfile del frontend acepta las mismas variables como build-args (`ARG VITE_*`, defaults de desarrollo) para que el CD pueda parametrizarlas por entorno — la imagen de frontend quemaba URLs vacías antes de este cambio.
 - **El frontend ahora tiene un punto de entrada único** (Fase 2): con el nginx Ingress, todas las `VITE_*_API_URL` pueden apuntar a `http://recruitment.local/api` (mismo origen → CORS innecesario). La imagen se construye con build-args por entorno (ver Fase 1).
 - **Los 5 servicios validan JWT localmente con el mismo secreto simétrico compartido** (`Jwt:Key` idéntico) — para Kubernetes esto probablemente se convierte en un `Secret` compartido entre los 5 Deployments; no hay hoy ningún Identity Provider centralizado ni rotación de llaves.
