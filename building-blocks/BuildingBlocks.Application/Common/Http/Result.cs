@@ -1,9 +1,10 @@
 namespace BuildingBlocks.Application.Common.Http;
 
 /// <summary>
-/// HTTP response envelope ({Success, Message, Data}). Distinct from
-/// BuildingBlocks.Application.Common.Errors.Result (a domain outcome monad) — that type
-/// answers "did the operation succeed", this one shapes the JSON body returned to callers.
+/// HTTP response envelope ({Success, Message, Data}) — the JSON body returned
+/// to callers. Los errores de dominio NO viajan por aquí: se lanzan como
+/// DomainException y el GlobalExceptionHandler los mapea a ProblemDetails
+/// con el status HTTP según su ErrorType (unificación 2026-11-30).
 /// </summary>
 public class Result
 {

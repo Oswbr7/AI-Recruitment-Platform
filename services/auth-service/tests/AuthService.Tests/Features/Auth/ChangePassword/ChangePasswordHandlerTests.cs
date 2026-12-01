@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using AuthService.Application.Abstractions.Persistence;
 using AuthService.Application.Abstractions.Security;
 using AuthService.Application.Common.Errors;
@@ -38,11 +39,11 @@ public class ChangePasswordHandlerTests
         _users.Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync((User?)null);
 
-        var result = await CreateHandler().Handle(
-            CommandFor(Guid.NewGuid()), CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(
+                CommandFor(Guid.NewGuid()), CancellationToken.None));
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(UserErrors.UserNotFound, result.Error);
+        Assert.Equal(UserErrors.UserNotFound, ex.Error);
         _unitOfWork.Verify(
             x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
             Times.Never);
@@ -55,11 +56,11 @@ public class ChangePasswordHandlerTests
         _users.Setup(x => x.GetByIdAsync(user.Id)).ReturnsAsync(user);
         _hasher.Setup(x => x.Verify("PasswordVieja1!", user.PasswordHash)).Returns(false);
 
-        var result = await CreateHandler().Handle(
-            CommandFor(user.Id), CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(
+                CommandFor(user.Id), CancellationToken.None));
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(UserErrors.InvalidCurrentPassword, result.Error);
+        Assert.Equal(UserErrors.InvalidCurrentPassword, ex.Error);
 
         _users.Verify(x => x.UpdateAsync(It.IsAny<User>()), Times.Never);
         _unitOfWork.Verify(
@@ -75,10 +76,9 @@ public class ChangePasswordHandlerTests
         _hasher.Setup(x => x.Verify("PasswordVieja1!", user.PasswordHash)).Returns(true);
         _hasher.Setup(x => x.Hash("PasswordNueva1!")).Returns("hash-nuevo");
 
-        var result = await CreateHandler().Handle(
+        await CreateHandler().Handle(
             CommandFor(user.Id), CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
         Assert.Equal("hash-nuevo", user.PasswordHash);
 
         _users.Verify(x => x.UpdateAsync(user), Times.Once);

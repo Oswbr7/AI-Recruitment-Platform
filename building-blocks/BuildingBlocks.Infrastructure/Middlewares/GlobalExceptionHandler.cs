@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -22,6 +23,27 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 
         switch (exception)
         {
+            case DomainException domainException:
+
+                // Errores de dominio tipados (estilo unificado de la
+                // plataforma): el ErrorType decide el status HTTP.
+                problemDetails = new ProblemDetails
+                {
+                    Status = domainException.Error.Type switch
+                    {
+                        ErrorType.Validation => StatusCodes.Status400BadRequest,
+                        ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+                        ErrorType.Forbidden => StatusCodes.Status403Forbidden,
+                        ErrorType.NotFound => StatusCodes.Status404NotFound,
+                        ErrorType.Conflict => StatusCodes.Status409Conflict,
+                        _ => StatusCodes.Status500InternalServerError,
+                    },
+                    Title = "Domain error",
+                    Detail = domainException.Error.Description,
+                };
+
+                break;
+
             case ValidationException validationException:
 
                 problemDetails = new ValidationProblemDetails(

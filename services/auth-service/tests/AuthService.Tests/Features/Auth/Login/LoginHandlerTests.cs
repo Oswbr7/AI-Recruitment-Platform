@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using AuthService.Application.Abstractions.Authentication;
 using AuthService.Application.Abstractions.Persistence;
 using AuthService.Application.Abstractions.Security;
@@ -36,12 +37,12 @@ public class LoginHandlerTests
         _users.Setup(x => x.GetByEmailAsync(It.IsAny<string>()))
             .ReturnsAsync((User?)null);
 
-        var result = await CreateHandler().Handle(
-            new LoginCommand("noexiste@example.com", "Password123!"),
-            CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(
+                new LoginCommand("noexiste@example.com", "Password123!"),
+                CancellationToken.None));
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(UserErrors.InvalidCredentials, result.Error);
+        Assert.Equal(UserErrors.InvalidCredentials, ex.Error);
         _jwt.Verify(x => x.Generate(It.IsAny<User>()), Times.Never);
     }
 
@@ -52,12 +53,12 @@ public class LoginHandlerTests
         _users.Setup(x => x.GetByEmailAsync(user.Email)).ReturnsAsync(user);
         _hasher.Setup(x => x.Verify("mala", user.PasswordHash)).Returns(false);
 
-        var result = await CreateHandler().Handle(
-            new LoginCommand(user.Email, "mala"),
-            CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(
+                new LoginCommand(user.Email, "mala"),
+                CancellationToken.None));
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(UserErrors.InvalidCredentials, result.Error);
+        Assert.Equal(UserErrors.InvalidCredentials, ex.Error);
         _jwt.Verify(x => x.Generate(It.IsAny<User>()), Times.Never);
     }
 
@@ -76,16 +77,14 @@ public class LoginHandlerTests
             new LoginCommand(user.Email, "Password123!"),
             CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
-
         // Contrato que el frontend consume (LoginResponse.ts):
         // accessToken, expiresAt y user {id, fullName, email, role}.
-        Assert.Equal("token-jwt", result.Value.AccessToken);
-        Assert.Equal(expiresAt, result.Value.ExpiresAt);
-        Assert.Equal(user.Id, result.Value.User.Id);
-        Assert.Equal("Juan Pérez", result.Value.User.FullName);
-        Assert.Equal(user.Email, result.Value.User.Email);
-        Assert.Equal("Recruiter", result.Value.User.Role);
+        Assert.Equal("token-jwt", result.AccessToken);
+        Assert.Equal(expiresAt, result.ExpiresAt);
+        Assert.Equal(user.Id, result.User.Id);
+        Assert.Equal("Juan Pérez", result.User.FullName);
+        Assert.Equal(user.Email, result.User.Email);
+        Assert.Equal("Recruiter", result.User.Role);
 
         _jwt.Verify(x => x.Generate(user), Times.Once);
     }

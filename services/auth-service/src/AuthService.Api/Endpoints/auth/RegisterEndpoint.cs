@@ -18,11 +18,9 @@ public sealed class RegisterEndpoint : IEndpoint
         ISender sender,
         CancellationToken cancellationToken)
     {
-        var result = await sender.Send(command, cancellationToken);
+        // Email duplicado: DomainException -> 409 vía GlobalExceptionHandler.
+        var userId = await sender.Send(command, cancellationToken);
 
-        if (result.IsFailure)
-            return Results.Conflict(Result.Failure(result.Error.Description));
-
-        return Results.Ok(Result<Guid>.Ok(result.Value));
+        return Results.Ok(Result<Guid>.Ok(userId));
     }
 }

@@ -8,7 +8,7 @@ using MediatR;
 namespace AuthService.Application.Features.Auth.ChangePassword;
 
 public sealed class ChangePasswordHandler
-    : IRequestHandler<ChangePasswordCommand, Result>
+    : IRequestHandler<ChangePasswordCommand, Unit>
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _hasher;
@@ -24,23 +24,23 @@ public sealed class ChangePasswordHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> Handle(
+    public async Task<Unit> Handle(
         ChangePasswordCommand request,
         CancellationToken cancellationToken)
     {
         var user = await _users.GetByIdAsync(request.UserId);
 
         if (user is null)
-            return Result.Failure(UserErrors.UserNotFound);
+            throw new DomainException(UserErrors.UserNotFound);
 
         if (!_hasher.Verify(request.CurrentPassword, user.PasswordHash))
-            return Result.Failure(UserErrors.InvalidCurrentPassword);
+            throw new DomainException(UserErrors.InvalidCurrentPassword);
 
         user.PasswordHash = _hasher.Hash(request.NewPassword);
 
         await _users.UpdateAsync(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success();
+        return Unit.Value;
     }
 }

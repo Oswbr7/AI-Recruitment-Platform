@@ -10,7 +10,7 @@ using MediatR;
 namespace AuthService.Application.Features.Auth.Register;
 
 public class RegisterUserHandler
-    : IRequestHandler<RegisterUserCommand, Result<Guid>>
+    : IRequestHandler<RegisterUserCommand, Guid>
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _hasher;
@@ -26,14 +26,14 @@ public class RegisterUserHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Guid>> Handle(
+    public async Task<Guid> Handle(
         RegisterUserCommand request,
         CancellationToken cancellationToken)
     {
         var exists = await _users.GetByEmailAsync(request.Email);
 
         if (exists != null)
-            return Result<Guid>.Failure(UserErrors.EmailAlreadyExists);
+            throw new DomainException(UserErrors.EmailAlreadyExists);
 
         // Regla de arranque self-hosted: el PRIMER usuario registrado en la
         // base de datos se convierte en Admin (puede crear recruiters desde
@@ -54,6 +54,6 @@ public class RegisterUserHandler
         await _users.AddAsync(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<Guid>.Success(user.Id);
+        return user.Id;
     }
 }

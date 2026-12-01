@@ -20,7 +20,7 @@ public static class UserErrors
         new(
             "User.InvalidCurrentPassword",
             "The current password is incorrect.",
-            ErrorType.Unauthorized);
+            ErrorType.Validation);
 
     public static readonly Error UserNotFound =
         new(

@@ -18,15 +18,11 @@ public sealed class LoginEndpoint : IEndpoint
         ISender sender,
         CancellationToken cancellationToken)
     {
-        var result = await sender.Send(command, cancellationToken);
-
-        if (result.IsFailure)
-            return Results.Json(
-                Result.Failure(result.Error.Description),
-                statusCode: StatusCodes.Status401Unauthorized);
+        // Credenciales inválidas: DomainException -> 401 vía GlobalExceptionHandler.
+        var response = await sender.Send(command, cancellationToken);
 
         // Se devuelve el DTO directo (sin envelope) porque es el contrato que
         // el frontend espera: { accessToken, expiresAt, user }.
-        return Results.Ok(result.Value);
+        return Results.Ok(response);
     }
 }

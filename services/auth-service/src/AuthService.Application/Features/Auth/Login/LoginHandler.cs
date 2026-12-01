@@ -9,7 +9,7 @@ using MediatR;
 namespace AuthService.Application.Features.Auth.Login;
 
 public class LoginHandler
-    : IRequestHandler<LoginCommand, Result<LoginResponse>>
+    : IRequestHandler<LoginCommand, LoginResponse>
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _hasher;
@@ -25,21 +25,21 @@ public class LoginHandler
         _jwt = jwt;
     }
 
-    public async Task<Result<LoginResponse>> Handle(
+    public async Task<LoginResponse> Handle(
         LoginCommand request,
         CancellationToken cancellationToken)
     {
         var user = await _users.GetByEmailAsync(request.Email);
 
         if (user is null)
-            return Result<LoginResponse>.Failure(UserErrors.InvalidCredentials);
+            throw new DomainException(UserErrors.InvalidCredentials);
 
         if (!_hasher.Verify(request.Password, user.PasswordHash))
-            return Result<LoginResponse>.Failure(UserErrors.InvalidCredentials);
+            throw new DomainException(UserErrors.InvalidCredentials);
 
         var token = _jwt.Generate(user);
 
-        var response = new LoginResponse(
+        return new LoginResponse(
             token.AccessToken,
             token.ExpiresAt,
             new UserSummary(
@@ -47,7 +47,5 @@ public class LoginHandler
                 $"{user.FirstName} {user.LastName}".Trim(),
                 user.Email,
                 user.Role.ToString()));
-
-        return Result<LoginResponse>.Success(response);
     }
 }

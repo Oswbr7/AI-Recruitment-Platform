@@ -28,14 +28,10 @@ public sealed class ChangePasswordEndpoint : IEndpoint
                 ?? principal.FindFirstValue("sub")
                 ?? throw new InvalidOperationException("El JWT no contiene el claim 'sub'."));
 
-        var result = await sender.Send(
+        // Password actual incorrecta: DomainException -> 401 vía GlobalExceptionHandler.
+        await sender.Send(
             new ChangePasswordCommand(userId, request.CurrentPassword, request.NewPassword),
             cancellationToken);
-
-        if (result.IsFailure)
-            return Results.Json(
-                Result.Failure(result.Error.Description),
-                statusCode: StatusCodes.Status400BadRequest);
 
         return Results.Ok(Result.Ok("Password updated."));
     }

@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using AuthService.Application.Abstractions.Persistence;
 using AuthService.Application.Abstractions.Security;
 using AuthService.Application.Common.Errors;
@@ -27,10 +28,10 @@ public class RegisterUserHandlerTests
         _users.Setup(x => x.GetByEmailAsync("nuevo@example.com"))
             .ReturnsAsync(new User { Email = "nuevo@example.com" });
 
-        var result = await CreateHandler().Handle(Command(), CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(Command(), CancellationToken.None));
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(UserErrors.EmailAlreadyExists, result.Error);
+        Assert.Equal(UserErrors.EmailAlreadyExists, ex.Error);
 
         // Nada se persiste cuando el registro falla.
         _users.Verify(x => x.AddAsync(It.IsAny<User>()), Times.Never);
@@ -52,9 +53,8 @@ public class RegisterUserHandlerTests
 
         var result = await CreateHandler().Handle(Command(), CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
         Assert.NotNull(captured);
-        Assert.Equal(result.Value, captured!.Id);
+        Assert.Equal(result, captured!.Id);
         Assert.Equal("hash-generado", captured.PasswordHash);
         Assert.Equal("Ana", captured.FirstName);
         Assert.Equal("García", captured.LastName);
@@ -79,7 +79,6 @@ public class RegisterUserHandlerTests
 
         var result = await CreateHandler().Handle(Command(), CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
         Assert.NotNull(captured);
         Assert.Equal(UserRole.Candidate, captured!.Role);
 
