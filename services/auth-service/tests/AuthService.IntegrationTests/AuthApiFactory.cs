@@ -20,7 +20,7 @@ namespace AuthService.IntegrationTests;
 /// Cada test crea su propia fábrica: la regla "primer usuario = Admin" hace
 /// que el estado compartido entre tests rompa el aislamiento.
 /// </summary>
-public sealed class AuthApiFactory : WebApplicationFactory<Program>
+public class AuthApiFactory : WebApplicationFactory<Program>
 {
     // Nombre de base unico por instancia: aislado de otras factories del
     // mismo proceso. (InMemoryDatabaseRoot se elimino en EF Core 10; el

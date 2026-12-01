@@ -42,4 +42,19 @@ export class AuthApi {
     static async logout(refreshToken: string): Promise<void> {
         await api.post("/auth/logout", { refreshToken });
     }
+
+    // POST /api/auth/forgot-password — solicita el token de restablecimiento.
+    // En dev (flag del backend) la respuesta incluye devResetToken.
+    static async forgotPassword(email: string): Promise<{ devResetToken?: string }> {
+        const response = await api.post<{
+            data: { message: string; devResetToken?: string };
+        }>("/auth/forgot-password", { email });
+
+        return response.data.data;
+    }
+
+    // POST /api/auth/reset-password — restablece con el token (un solo uso).
+    static async resetPassword(token: string, newPassword: string): Promise<void> {
+        await api.post("/auth/reset-password", { token, newPassword });
+    }
 }

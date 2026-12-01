@@ -33,4 +33,10 @@ public static class UserErrors
             "User.InvalidRefreshToken",
             "The refresh token is invalid, expired or revoked.",
             ErrorType.Unauthorized);
+
+    public static readonly Error InvalidResetToken =
+        new(
+            "User.InvalidResetToken",
+            "The password reset token is invalid, expired or already used.",
+            ErrorType.Validation);
 }
