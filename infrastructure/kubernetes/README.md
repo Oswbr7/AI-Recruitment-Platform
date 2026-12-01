@@ -151,6 +151,42 @@ sustituye las imágenes al **SHA exacto del commit** (deploy reproducible;
 rollback = redeploy del SHA anterior), borra los Jobs de migración
 (inmutables), aplica y espera los `rollout status` de los 6 deployments.
 
+## TLS + HSTS (2026-12-01)
+
+El ingress tiene TLS y HSTS activos (HSTS solo tiene sentido detrás de TLS).
+El secret `recruitment-tls` se crea UNA vez por namespace con un cert
+autofirmado para el cluster de aprendizaje:
+
+```bash
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout tls.key -out tls.crt \
+  -subj "/CN=recruitment.local"
+
+kubectl create secret tls recruitment-tls \
+  -n <namespace> \
+  --cert=tls.crt --key=tls.key
+```
+
+El navegador advertirá el cert autofirmado (es el precio del aprendizaje
+local); con un dominio real se usaría cert-manager + Let's Encrypt.
+
+## Seed de datos demo (Job)
+
+El seed corre como Job de Kubernetes (NO está en la kustomization base —
+se aplica a demanda):
+
+```bash
+# La imagen se publica con el CD (seed-demo en la matriz) o se carga local:
+docker build -f tools/SeedDemo/Dockerfile -t ghcr.io/<owner>/ai-recruitment/seed-demo:latest .
+kind load docker-image ghcr.io/<owner>/ai-recruitment/seed-demo:latest
+
+# Aplicar el job (requiere SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD en el secret):
+kubectl apply -f infrastructure/kubernetes/jobs/seed-demo-job.yaml -n <namespace>
+
+# Ver el resultado:
+kubectl logs job/seed-demo -n <namespace>
+```
+
 ## Decisiones y límites conscientes (para aprendizaje)
 
 - **Postgres en StatefulSet dentro del clúster**: simple y didáctico. En

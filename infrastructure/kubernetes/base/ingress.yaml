@@ -9,8 +9,19 @@ metadata:
   name: recruitment-ingress
   labels:
     app: recruitment-ingress
+  annotations:
+    # HSTS (deuda de manifiestos resuelta 2026-12-01): solo tiene sentido
+    # con TLS activo — el bloque tls de abajo referencia el secret
+    # recruitment-tls (creación documentada en infrastructure/kubernetes/README.md).
+    nginx.ingress.kubernetes.io/hsts: "true"
+    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
+    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - recruitment.local
+      secretName: recruitment-tls
   rules:
     - host: recruitment.local
       http:

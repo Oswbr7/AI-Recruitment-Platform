@@ -13,11 +13,16 @@ resources:
   - auth-service.yaml
   - job-service.yaml
   - candidate-service.yaml
-  - ai-service.yaml
   - company-service.yaml
   - interview-service.yaml
+  - ai-service.yaml
   - frontend.yaml
   - ingress.yaml
+
+# Env compartido (JWT + CORS) inyectado a todos los Deployments — ver
+# components/platform-env (deuda de manifiestos resuelta 2026-12-01).
+components:
+  - components/platform-env
 
 labels:
   - pairs:

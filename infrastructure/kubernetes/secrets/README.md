@@ -20,7 +20,9 @@ kubectl create secret generic recruitment-secrets \
   --from-literal=CANDIDATES_CONNECTION_STRING='Host=postgres;Port=5432;Database=candidatedb;Username=postgres;Password=cambia-esto' \
   --from-literal=COMPANIES_CONNECTION_STRING='Host=postgres;Port=5432;Database=companydb;Username=postgres;Password=cambia-esto' \
   --from-literal=INTERVIEWS_CONNECTION_STRING='Host=postgres;Port=5432;Database=interviewdb;Username=postgres;Password=cambia-esto' \
-  --from-literal=AI_CONNECTION_STRING='Host=postgres;Port=5432;Database=aiservicedb;Username=postgres;Password=cambia-esto'
+  --from-literal=AI_CONNECTION_STRING='Host=postgres;Port=5432;Database=aiservicedb;Username=postgres;Password=cambia-esto' \
+  --from-literal=SEED_ADMIN_EMAIL='admin@demo.local' \
+  --from-literal=SEED_ADMIN_PASSWORD='Demo123!'
 ```
 
 Notas:

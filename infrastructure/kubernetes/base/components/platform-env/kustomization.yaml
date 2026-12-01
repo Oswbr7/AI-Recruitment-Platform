@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# Component Kustomize (deuda de manifiestos, 2026-12-01): el bloque de env
+# compartido por TODOS los Deployments de la plataforma (JWT compartido +
+# CORS) vive UNA vez aquí y se inyecta con un patch JSON6902 (append a env).
+# Antes estaba duplicado en los 6 manifiestos de servicio — un cambio de
+# política (p.ej. rotar el issuer) tocaba 6 archivos.
+#
+# NO incluye: ConnectionStrings (única por servicio) ni las vars Ai (difieren
+# entre el gateway ai-service y los consumidores) — esas quedan por servicio.
+patches:
+  - target:
+      kind: Deployment
+      # Solo los servicios backend: el frontend no tiene env[] y no usa
+      # JWT/CORS (la app corre en el navegador).
+      labelSelector: "app notin (frontend)"
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: Jwt__Key
+          valueFrom:
+            secretKeyRef:
+              name: recruitment-secrets
+              key: JWT_KEY
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: Jwt__Issuer
+          valueFrom:
+            secretKeyRef:
+              name: recruitment-secrets
+              key: JWT_ISSUER
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: Jwt__Audience
+          valueFrom:
+            secretKeyRef:
+              name: recruitment-secrets
+              key: JWT_AUDIENCE
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: Cors__AllowedOrigins__0
+          value: "http://recruitment.local"

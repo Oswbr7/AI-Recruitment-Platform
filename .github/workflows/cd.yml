@@ -49,6 +49,9 @@ jobs:
           - image: ai-service
             dockerfile: services/ai-service/Dockerfile
             context: .
+          - image: seed-demo
+            dockerfile: tools/SeedDemo/Dockerfile
+            context: .
           - image: company-service
             dockerfile: services/company-service/Dockerfile
             context: .

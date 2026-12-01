@@ -1,0 +1,46 @@
+# Job de seed de datos demo (deuda de manifiestos resuelta 2026-12-01).
+# NO está en la kustomization base: se aplica a demanda cuando se quiere
+# poblar un ambiente (ver README — "Seed de datos demo").
+#
+# La imagen se construye de tools/SeedDemo/Dockerfile y se publica con el
+# resto (o se carga local en kind con `kind load docker-image`).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-demo
+  labels:
+    app: seed-demo
+    role: seed
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: seed
+          image: ghcr.io/example/ai-recruitment/seed-demo:latest
+          env:
+            # Los servicios por DNS del cluster (mismo namespace).
+            - name: AUTH_API
+              value: "http://auth-service/api"
+            - name: COMPANIES_API
+              value: "http://company-service/api"
+            - name: JOBS_API
+              value: "http://job-service/api"
+            - name: CANDIDATES_API
+              value: "http://candidate-service/api"
+            - name: INTERVIEWS_API
+              value: "http://interview-service/api"
+            # Credenciales del admin demo: desde el secret (nunca en el repo).
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: recruitment-secrets
+                  key: SEED_ADMIN_EMAIL
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: recruitment-secrets
+                  key: SEED_ADMIN_PASSWORD
