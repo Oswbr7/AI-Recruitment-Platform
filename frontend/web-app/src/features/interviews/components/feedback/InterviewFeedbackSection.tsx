@@ -14,7 +14,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/shared/components/empty-state/EmptyState";
-import { SessionService } from "@/shared/services/SessionService";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 import { Recommendation } from "../../models/InterviewFeedback";
 import { useInterviewFeedback } from "../../hooks/useInterviewFeedback";
@@ -37,6 +37,10 @@ export function InterviewFeedbackSection({ interviewId }: Props) {
 
     const { data: feedbackList, isLoading } = useInterviewFeedback(interviewId);
 
+    // El id del revisor sale del store (el login ya devuelve el usuario) —
+    // sin decodificar el JWT a mano.
+    const reviewerId = useAuthStore((s) => s.user?.id);
+
     const submitFeedback = useSubmitFeedback(interviewId);
 
     const resetForm = () => {
@@ -57,8 +61,6 @@ export function InterviewFeedbackSection({ interviewId }: Props) {
         recommendation !== "";
 
     const handleSubmit = () => {
-        const reviewerId = SessionService.currentUserId();
-
         if (!isValid || !reviewerId) return;
 
         submitFeedback.mutate(

@@ -18,9 +18,7 @@ const rows: Row[] = [
 
 describe("DataTable", () => {
     it("muestra el spinner de carga cuando isLoading", () => {
-        const { container } = render(
-            <DataTable columns={columns} data={[]} isLoading />,
-        );
+        const { container } = render(<DataTable columns={columns} data={[]} isLoading />);
 
         // LoadingSpinner: svg animate-spin dentro del cuerpo de la tabla.
         expect(container.querySelector(".animate-spin")).toBeInTheDocument();
@@ -56,9 +54,7 @@ describe("DataTable", () => {
     });
 
     it("isLoading tiene prioridad sobre las filas", () => {
-        const { container } = render(
-            <DataTable columns={columns} data={rows} isLoading />,
-        );
+        const { container } = render(<DataTable columns={columns} data={rows} isLoading />);
 
         expect(container.querySelector(".animate-spin")).toBeInTheDocument();
         expect(screen.queryByText("Ana López")).not.toBeInTheDocument();

@@ -1,15 +1,13 @@
 import { AuthApi } from "@/features/auth/api/AuthApi";
 import { useAuthStore } from "@/features/auth/store/authStore";
 
-import { SessionService } from "../SessionService";
-
 import type { LoginRequest } from "@/features/auth/types";
 
 export class AuthApplicationService {
     static async login(request: LoginRequest) {
         const response = await AuthApi.login(request);
 
-        SessionService.login(response.accessToken, response.user, response.refreshToken);
+        useAuthStore.getState().login(response.accessToken, response.user, response.refreshToken);
 
         return response;
     }
@@ -23,6 +21,6 @@ export class AuthApplicationService {
             AuthApi.logout(refreshToken).catch(() => undefined);
         }
 
-        SessionService.logout();
+        useAuthStore.getState().logout();
     }
 }

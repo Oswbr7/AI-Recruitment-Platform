@@ -27,7 +27,12 @@ export function OfferSheet({ open, onOpenChange, applicationId }: Props) {
 
     const form = useForm<OfferFormValues>({
         resolver: zodResolver(offerSchema) as Resolver<OfferFormValues>,
-        defaultValues: { salaryAmount: undefined, salaryCurrency: "USD", expiresAt: "", message: "" },
+        defaultValues: {
+            salaryAmount: undefined,
+            salaryCurrency: "USD",
+            expiresAt: "",
+            message: "",
+        },
     });
 
     function onSubmit(values: OfferFormValues) {

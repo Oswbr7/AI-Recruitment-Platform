@@ -24,6 +24,17 @@ public class RefreshTokenRepository : IRefreshTokenRepository
             .FirstOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<RefreshToken>> GetActiveByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+
+        return await _context.RefreshTokens
+            .Where(x => x.UserId == userId && x.RevokedAt == null && x.ExpiresAt > now)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task UpdateAsync(RefreshToken refreshToken, CancellationToken cancellationToken)
     {
         _context.RefreshTokens.Update(refreshToken);

@@ -181,4 +181,36 @@ public class AuthFlowTests
         Assert.False(string.IsNullOrWhiteSpace(
             relogin.RootElement.GetProperty("accessToken").GetString()));
     }
+
+    [Fact]
+    public async Task ChangePassword_RevokesAllRefreshTokens()
+    {
+        using var factory = new AuthApiFactory();
+        using var client = CreateClient(factory);
+
+        await Register(client, "revoca-sesiones@example.com");
+        using var login = await Login(client, "revoca-sesiones@example.com");
+        var token = login.RootElement.GetProperty("accessToken").GetString()!;
+        var refreshToken = login.RootElement.GetProperty("refreshToken").GetString()!;
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var change = await client.PostAsJsonAsync("/api/auth/change-password", new
+        {
+            currentPassword = "Password123!",
+            newPassword = "PasswordNueva1!",
+        }, Json);
+        Assert.Equal(HttpStatusCode.OK, change.StatusCode);
+
+        // Las sesiones previas mueren con el cambio de contraseña: el
+        // refresh token antiguo ya no renueva (401, no 200).
+        client.DefaultRequestHeaders.Authorization = null;
+        var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new
+        {
+            refreshToken,
+        }, Json);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+    }
 }

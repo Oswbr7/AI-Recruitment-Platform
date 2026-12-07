@@ -61,9 +61,7 @@ describe("ProtectedRoute", () => {
     });
 
     it("con token y rol permitido renderiza el contenido", () => {
-        useAuthStore
-            .getState()
-            .login("token", { ...USER, role: "Admin" });
+        useAuthStore.getState().login("token", { ...USER, role: "Admin" });
 
         renderWithRouter(
             <ProtectedRoute roles={["Admin", "Recruiter"]}>

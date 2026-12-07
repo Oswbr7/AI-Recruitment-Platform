@@ -1,4 +1,4 @@
-# Frontend — deuda técnica vigente (revisión 2026-11-06, batería aplicada)
+# Frontend — deuda técnica vigente (revisión 2026-12-07: SOLO queda lo intencional)
 
 > Reescrito tras los Bloques 1 y 2 (2026-11-02). El documento original (2026-07-23)
 > listaba archivos vacíos y duplicados que ya fueron eliminados o conectados —
@@ -25,34 +25,23 @@
   `CreateCompanyValidator` y `UpdateCompanyValidator` (validación FluentValidation,
   arquitectura correcta). Se retira de la deuda.
 
-## Pendiente (verificado 2026-11-06)
+## Pendiente (verificado 2026-12-07) — solo queda lo intencional
 
-### Media prioridad
+- **`PlaceholderSection.tsx`** — **intencional**: secciones "coming soon" en
+  vistas de detalle (Skills/Experience/Education del candidato, Recruiters de
+  empresa). No es deuda; es roadmap visible. Volverá a evaluarse cuando existan
+  esas features.
 
-1. **Barrels incompletos** — `shared/components/form/index.ts` solo reexporta
-   `FormSection` y `FormActions`; `TextField`, `PasswordField`, `SubmitButton` y
-   `SearchInput` existen pero no se reexportan. Decisión pendiente: completar el
-   barrel o eliminarlo (import explícito).
-2. **`shared/components/entity/` sin uso** — `EntitySheet`, `EntitySheetHeader`,
-   `EntitySheetFooter` con barrel completo pero ningún consumidor. Era para un
-   futuro drawer de detalle: o se usa en esa feature, o se borra.
+## Resuelto en el cierre 2026-12-07 (broche de oro)
 
-### Baja prioridad
-
-3. **oxlint** con solo 2 reglas activas (`rules-of-hooks`,
-   `only-export-components`) y sin reglas type-aware — subir a type-aware como
-   mejora separada (Prettier ya cubre el formato).
-4. **`shared/services/SessionService.currentUserId()`** decodifica el JWT a mano —
-   sigue siendo válido, pero desde el Bloque 2 el backend ya devuelve el usuario
-   en el login; candidato a simplificar.
-5. **Tests de componentes** — Testing Library para `DataTable` (isLoading/empty),
-   `ProtectedRoute` (guards de rol), formularios. 22 tests hoy, todos de lógica pura.
-6. **Bundle de 1.3 MB** (warning de Vite): code-splitting por ruta
-   (`React.lazy` en `AppRouter`) cuando haga falta optimizar.
-7. **`PlaceholderSection.tsx`** — **intencional**: secciones "coming soon" en
-   vistas de detalle (Skills/Experience/Education del candidato, Recruiters de
-   empresa). No es deuda; es roadmap visible. Volverá a evaluarse cuando existan
-   esas features.
+| Item | Estado |
+|---|---|
+| Barrels incompletos (`form/index.ts`) | ✅ Barrel completo (los 6 componentes); los imports directos existentes son válidos |
+| `entity/` "sin uso" | ✅ **Entrada obsoleta**: 10 consumidores reales (EntitySheet en JobSheet, OfferSheet, CandidateForm, CompanyForm…) |
+| oxlint type-aware | ✅ **Descartado explícitamente** (costo/beneficio malo al cierre; Prettier cubre formato, 2 reglas React cubren lo crítico) |
+| `SessionService` | ✅ Eliminado: los 3 consumidores usan `useAuthStore` directo (`currentUserId` lee `user.id` del store, sin decodificar JWT); código legacy comentado borrado |
+| Tests de componentes | ✅ Resuelto 2026-12-01 (Testing Library: DataTable + ProtectedRoute) |
+| Bundle de 1.3 MB | ✅ Code-splitting por ruta (React.lazy en AppRouter) + `react-vendor` manualChunk: entry 102 kB + vendor 229 kB, páginas bajo demanda (la más pesada, Dashboard con Recharts, solo carga al entrar) |
 
 > Nota: los warnings CS8618 del backend (antes listados aquí) se resolvieron el
 > 2026-11-06 (`= string.Empty` en las props no-nulables de las 6 entidades) —
