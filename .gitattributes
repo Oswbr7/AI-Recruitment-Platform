@@ -1,0 +1,5 @@
+# El repo se almacena 100% LF (verificado con git ls-files --eol). Esta
+# regla normaliza las checkouts de Windows a LF, sin depender del
+# core.autocrlf de cada desarrollador — es lo que hace que el gate
+# format:check de Prettier (y cualquier diff) sea identico en Windows y CI.
+* text=auto eol=lf

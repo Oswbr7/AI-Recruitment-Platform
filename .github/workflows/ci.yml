@@ -65,7 +65,9 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-          cache: true
+          # Sin cache: requeriria packages.lock.json (que el repo no tiene) y
+          # hacia fallar este paso en cuanto la validacion backend corriera
+          # por primera vez (2026-12-07).
 
       - name: Restore Dependencies
         run: dotnet restore AIRecruitmentPlatform.slnx

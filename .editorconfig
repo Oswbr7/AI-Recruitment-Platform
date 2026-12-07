@@ -2,7 +2,12 @@ root = true
 
 [*]
 charset = utf-8
-end_of_line = crlf
+# LF: el repo se almacena 100% LF (git ls-files --eol) y el CI (ubuntu) lo
+# espera asi. El valor anterior (crlf, heredado de la plantilla .NET) hacia
+# que el gate format:check de Prettier pasara SOLO en working copies de
+# Windows con autocrlf — el primer push que tocaba frontend lo revelo
+# fallando en CI (2026-12-07). Vercel/Prettier por defecto: LF.
+end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
