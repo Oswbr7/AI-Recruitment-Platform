@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Observability;
 using BuildingBlocks.Infrastructure.Configuration;
 using BuildingBlocks.Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
@@ -53,6 +54,10 @@ public static class ObservabilityExtensions
                     tracing.AddOtlpExporter(exporter =>
                         exporter.Endpoint = new Uri(options.OtlpEndpoint));
             });
+
+        // Métricas de negocio: resuelven su Meter vía el IMeterFactory que
+        // registra AddOpenTelemetry arriba.
+        services.AddSingleton<BusinessMetrics>();
 
         return services;
     }

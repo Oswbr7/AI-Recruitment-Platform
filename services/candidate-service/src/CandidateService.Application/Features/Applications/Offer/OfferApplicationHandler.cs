@@ -22,8 +22,9 @@ public sealed class OfferApplicationHandler
         IOfferRepository offers,
         IUnitOfWork unitOfWork,
         ICandidateRepository candidates,
-        INotificationRepository notifications)
-        : base(candidates, notifications)
+        INotificationRepository notifications,
+        BuildingBlocks.Application.Observability.BusinessMetrics? metrics = null)
+        : base(candidates, notifications, metrics)
     {
         _applications = applications;
         _offers = offers;
@@ -63,6 +64,8 @@ public sealed class OfferApplicationHandler
         await _offers.AddAsync(offer, cancellationToken);
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        RecordTransition(application);
 
         await NotifyCandidateAsync(application, cancellationToken);
 

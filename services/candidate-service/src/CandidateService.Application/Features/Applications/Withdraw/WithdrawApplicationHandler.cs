@@ -15,8 +15,9 @@ public sealed class WithdrawApplicationHandler
         IJobApplicationRepository applications,
         IUnitOfWork unitOfWork,
         ICandidateRepository candidates,
-        INotificationRepository notifications)
-        : base(candidates, notifications)
+        INotificationRepository notifications,
+        BuildingBlocks.Application.Observability.BusinessMetrics? metrics = null)
+        : base(candidates, notifications, metrics)
     {
         _applications = applications;
         _unitOfWork = unitOfWork;
@@ -34,6 +35,8 @@ public sealed class WithdrawApplicationHandler
         application.Withdraw();
 
         await _applications.UpdateAsync(application, cancellationToken);
+
+        RecordTransition(application);
 
         await NotifyCandidateAsync(application, cancellationToken);
 

@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using BuildingBlocks.Application.Abstractions.AI;
+using BuildingBlocks.Application.Observability;
 
 namespace BuildingBlocks.Infrastructure.Services;
 
@@ -15,11 +16,16 @@ public sealed class OllamaLlmClient : ILlmClient
 
     private readonly HttpClient _http;
     private readonly AiOptions _options;
+    private readonly BusinessMetrics? _metrics;
 
-    public OllamaLlmClient(HttpClient http, Microsoft.Extensions.Options.IOptions<AiOptions> options)
+    public OllamaLlmClient(
+        HttpClient http,
+        Microsoft.Extensions.Options.IOptions<AiOptions> options,
+        BusinessMetrics? metrics = null)
     {
         _http = http;
         _options = options.Value;
+        _metrics = metrics;
     }
 
     public async Task<string> CompleteAsync(
@@ -31,9 +37,14 @@ public sealed class OllamaLlmClient : ILlmClient
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
 
+        // Modelo resuelto con el routing por tarea (Ai:Models): la métrica
+        // registra el modelo REAL usado — el primer paso del logging de
+        // costos del gateway.
+        var model = _options.ResolveModel(task);
+
         var request = new
         {
-            model = _options.ResolveModel(task),
+            model,
             stream = false,
             format = "json",
             messages = new object[]
@@ -54,10 +65,14 @@ public sealed class OllamaLlmClient : ILlmClient
 
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cts.Token));
 
-        return doc.RootElement
+        var content = doc.RootElement
             .GetProperty("message")
             .GetProperty("content")
             .GetString()
             ?? throw new InvalidOperationException("La respuesta del LLM no contiene contenido.");
+
+        _metrics?.LlmCompleted(task.ToString(), model);
+
+        return content;
     }
 }

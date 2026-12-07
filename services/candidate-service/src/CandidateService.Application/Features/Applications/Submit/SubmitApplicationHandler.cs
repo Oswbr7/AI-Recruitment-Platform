@@ -11,15 +11,18 @@ public sealed class SubmitApplicationHandler
     private readonly ICandidateRepository _candidates;
     private readonly IJobApplicationRepository _applications;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly BuildingBlocks.Application.Observability.BusinessMetrics? _metrics;
 
     public SubmitApplicationHandler(
         ICandidateRepository candidates,
         IJobApplicationRepository applications,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        BuildingBlocks.Application.Observability.BusinessMetrics? metrics = null)
     {
         _candidates = candidates;
         _applications = applications;
         _unitOfWork = unitOfWork;
+        _metrics = metrics;
     }
 
     public async Task<ApplicationResponse?> Handle(
@@ -52,6 +55,8 @@ public sealed class SubmitApplicationHandler
         await _applications.AddAsync(application, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        _metrics?.ApplicationSubmitted();
 
         return application.ToResponse();
     }
