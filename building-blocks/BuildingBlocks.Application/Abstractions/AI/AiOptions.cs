@@ -37,6 +37,29 @@ public sealed class AiOptions
     /// </summary>
     public string? GatewayUrl { get; init; }
 
+    /// <summary>
+    /// Routing de modelos por tarea (opcional): clave = nombre de
+    /// <see cref="AiTask"/> (p.ej. "jobInsights"), valor = modelo. Las tareas
+    /// sin entrada caen en <see cref="Model"/>. Se aplica en el último salto
+    /// hacia el LLM (quien hable con Ollama), así funciona tanto en el
+    /// gateway como en el modo Ollama directo. Rotar modelos = cambiar env
+    /// var, sin tocar código.
+    /// </summary>
+    public Dictionary<string, string>? Models { get; init; }
+
+    /// <summary>Resuelve el modelo para una tarea (fallback: <see cref="Model"/>).</summary>
+    public string ResolveModel(AiTask task)
+    {
+        if (Models is not null &&
+            Models.TryGetValue(task.ToString(), out var model) &&
+            !string.IsNullOrWhiteSpace(model))
+        {
+            return model;
+        }
+
+        return Model;
+    }
+
     [Range(5, 600)]
     public int TimeoutSeconds { get; init; } = 120;
 }

@@ -60,7 +60,7 @@ public class AiServiceLlmClientTests
         var handler = new StubHandler();
         var client = CreateClient(handler, authorizationHeader: null);
 
-        var result = await client.CompleteAsync("system", "user", CancellationToken.None);
+        var result = await client.CompleteAsync("system", "user", task: AiTask.General, cancellationToken: CancellationToken.None);
 
         Assert.Equal("respuesta-del-gateway", result);
         Assert.Equal("/api/llm/complete", handler.LastRequest!.RequestUri!.AbsolutePath);
@@ -71,12 +71,26 @@ public class AiServiceLlmClientTests
     }
 
     [Fact]
+    public async Task CompleteAsync_SerializesTaskAsString()
+    {
+        var handler = new StubHandler();
+        var client = CreateClient(handler, authorizationHeader: null);
+
+        await client.CompleteAsync("s", "u", task: AiTask.CvParsing, cancellationToken: CancellationToken.None);
+
+        using var body = JsonDocument.Parse(handler.LastBody!);
+        // El contrato con el gateway es el NOMBRE del enum (string), nunca el
+        // número: así el TryParse case-insensitive del gateway es estable.
+        Assert.Equal("CvParsing", body.RootElement.GetProperty("task").GetString());
+    }
+
+    [Fact]
     public async Task CompleteAsync_PropagatesUserJwt()
     {
         var handler = new StubHandler();
         var client = CreateClient(handler, authorizationHeader: "Bearer token-del-usuario");
 
-        await client.CompleteAsync("s", "u", CancellationToken.None);
+        await client.CompleteAsync("s", "u", task: AiTask.General, cancellationToken: CancellationToken.None);
 
         // El JWT del usuario original viaja al gateway: la llamada
         // servicio-a-servicio hereda su identidad.
@@ -91,7 +105,7 @@ public class AiServiceLlmClientTests
         var client = CreateClient(handler, authorizationHeader: null);
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            client.CompleteAsync("s", "u", CancellationToken.None));
+            client.CompleteAsync("s", "u", task: AiTask.General, cancellationToken: CancellationToken.None));
 
         Assert.Contains("503", ex.Message);
     }

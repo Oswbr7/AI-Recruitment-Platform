@@ -23,7 +23,8 @@ public sealed class FakeLlmClient : ILlmClient
     public Task<string> CompleteAsync(
         string systemPrompt,
         string userPrompt,
-        CancellationToken cancellationToken)
+        AiTask task = AiTask.General,
+        CancellationToken cancellationToken = default)
     {
         Calls++;
         return Task.FromResult(ValidJson);

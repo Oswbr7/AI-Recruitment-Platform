@@ -92,7 +92,8 @@ public sealed class RerankCandidatesHandler
 
         var userPrompt = BuildPrompt(request.Job, candidates);
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.MatchingRerank, cancellationToken);
 
         var ranking = ParseAndSanitize(raw, candidates);
 

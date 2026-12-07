@@ -37,7 +37,8 @@ public sealed class AiServiceLlmClient : ILlmClient
     public async Task<string> CompleteAsync(
         string systemPrompt,
         string userPrompt,
-        CancellationToken cancellationToken)
+        AiTask task = AiTask.General,
+        CancellationToken cancellationToken = default)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         // El gateway suma su propio timeout hacia Ollama: margen de 30s.
@@ -45,7 +46,12 @@ public sealed class AiServiceLlmClient : ILlmClient
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/llm/complete")
         {
-            Content = JsonContent.Create(new { systemPrompt, userPrompt }, options: Json),
+            // task como string: el contrato nunca depende de cómo serialice
+            // números el JSON por defecto (y el gateway hace TryParse
+            // case-insensitive).
+            Content = JsonContent.Create(
+                new { systemPrompt, userPrompt, task = task.ToString() },
+                options: Json),
         };
 
         // Propagación del JWT del usuario original (si hay request en curso).

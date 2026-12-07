@@ -80,7 +80,8 @@ public sealed class GenerateFeedbackSummaryHandler
 
         var userPrompt = BuildPrompt(feedbacks);
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.FeedbackSummary, cancellationToken);
 
         var payload = ParsePayload(raw);
 

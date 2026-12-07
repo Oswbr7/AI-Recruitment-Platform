@@ -83,7 +83,8 @@ public sealed class GenerateInterviewQuestionsHandler
 
         var userPrompt = BuildPrompt(interview, request);
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.InterviewQuestions, cancellationToken);
 
         var questions = ParseAndSanitize(raw);
 

@@ -25,14 +25,15 @@ public sealed class OllamaLlmClient : ILlmClient
     public async Task<string> CompleteAsync(
         string systemPrompt,
         string userPrompt,
-        CancellationToken cancellationToken)
+        AiTask task = AiTask.General,
+        CancellationToken cancellationToken = default)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
 
         var request = new
         {
-            model = _options.Model,
+            model = _options.ResolveModel(task),
             stream = false,
             format = "json",
             messages = new object[]

@@ -62,7 +62,8 @@ public sealed class GenerateJobInsightsHandler
             $"Nivel requerido: {job.ExperienceLevel}\n" +
             $"Descripción:\n{job.Description}";
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.JobInsights, cancellationToken);
 
         var payload = ParsePayload(raw);
 

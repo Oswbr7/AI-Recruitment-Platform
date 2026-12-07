@@ -38,7 +38,8 @@ public class ExtractSkillsApiTests : IDisposable
         public Task<string> CompleteAsync(
             string systemPrompt,
             string userPrompt,
-            CancellationToken cancellationToken)
+            AiTask task = AiTask.General,
+            CancellationToken cancellationToken = default)
         {
             // Sirve ambos contratos: extract-skills lee "skills"; parse-cv
             // lee headline/summary/yearsOfExperience/skills.

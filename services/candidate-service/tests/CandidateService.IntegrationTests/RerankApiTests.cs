@@ -39,7 +39,8 @@ public partial class RerankApiTests : IDisposable
         public Task<string> CompleteAsync(
             string systemPrompt,
             string userPrompt,
-            CancellationToken cancellationToken)
+            AiTask task = AiTask.General,
+            CancellationToken cancellationToken = default)
         {
             var ids = IdRegex().Matches(userPrompt)
                 .Select(m => m.Groups[1].Value)

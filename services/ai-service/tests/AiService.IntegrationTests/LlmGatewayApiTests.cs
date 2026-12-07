@@ -39,13 +39,17 @@ public class LlmGatewayApiTests : IDisposable
 
         public string? LastUserPrompt { get; private set; }
 
+        public AiTask LastTask { get; private set; } = AiTask.General;
+
         public Task<string> CompleteAsync(
             string systemPrompt,
             string userPrompt,
-            CancellationToken cancellationToken)
+            AiTask task = AiTask.General,
+            CancellationToken cancellationToken = default)
         {
             LastSystemPrompt = systemPrompt;
             LastUserPrompt = userPrompt;
+            LastTask = task;
             return Task.FromResult("contenido-generado-por-el-gateway");
         }
     }
@@ -152,6 +156,51 @@ public class LlmGatewayApiTests : IDisposable
         }, Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Complete_WithKnownTask_ParsesAndRoutesTask()
+    {
+        using var factory = new GatewayApiFactory();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CreateToken());
+
+        var response = await client.PostAsJsonAsync("/api/llm/complete", new
+        {
+            systemPrompt = "s",
+            userPrompt = "u",
+            task = "jobInsights",
+        }, Json);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(AiTask.JobInsights, factory.Llm.LastTask);
+    }
+
+    [Fact]
+    public async Task Complete_UnknownOrMissingTask_FallsBackToGeneral()
+    {
+        using var factory = new GatewayApiFactory();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CreateToken());
+
+        var unknown = await client.PostAsJsonAsync("/api/llm/complete", new
+        {
+            systemPrompt = "s",
+            userPrompt = "u",
+            task = "tarea-inventada",
+        }, Json);
+        Assert.Equal(HttpStatusCode.OK, unknown.StatusCode);
+        Assert.Equal(AiTask.General, factory.Llm.LastTask);
+
+        var missing = await client.PostAsJsonAsync("/api/llm/complete", new
+        {
+            systemPrompt = "s",
+            userPrompt = "u",
+        }, Json);
+        Assert.Equal(HttpStatusCode.OK, missing.StatusCode);
+        Assert.Equal(AiTask.General, factory.Llm.LastTask);
     }
 
     private static string CreateToken()

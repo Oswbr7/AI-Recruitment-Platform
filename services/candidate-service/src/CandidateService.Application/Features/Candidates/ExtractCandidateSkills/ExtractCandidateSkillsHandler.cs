@@ -65,7 +65,8 @@ public sealed class ExtractCandidateSkillsHandler
             $"Años de experiencia: {candidate.YearsOfExperience}\n" +
             $"Resumen:\n{candidate.Summary}";
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.SkillsExtraction, cancellationToken);
 
         var skills = ParseAndSanitize(raw);
 

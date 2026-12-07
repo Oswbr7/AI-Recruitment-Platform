@@ -88,7 +88,8 @@ public sealed class ParseCvHandler
         if (text.Length > MaxCvCharsForPrompt)
             text = text[..MaxCvCharsForPrompt];
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, $"CV:\n{text}", cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, $"CV:\n{text}",
+            task: AiTask.CvParsing, cancellationToken);
 
         var payload = ParsePayload(raw);
 

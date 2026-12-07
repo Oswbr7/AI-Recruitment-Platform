@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Abstractions.AI;
 using BuildingBlocks.Application.Common.Http;
 
 namespace AiService.Api.Endpoints.Llm;
@@ -38,15 +39,39 @@ public sealed class CompleteEndpoint : IEndpoint
                 Result.Failure("systemPrompt y userPrompt son requeridos."));
         }
 
+        // Routing por tarea: string case-insensitive -> AiTask; inválido o
+        // ausente cae en General (modelo por defecto). Nunca 400 por esto.
+        var task = ParseTask(request.Task);
+
         var content = await llm.CompleteAsync(
             request.SystemPrompt,
             request.UserPrompt,
+            task,
             cancellationToken);
 
         return Results.Ok(Result<string>.Ok(content));
     }
+
+    private static AiTask ParseTask(string? task)
+    {
+        if (!string.IsNullOrWhiteSpace(task) &&
+            Enum.TryParse<AiTask>(task.Trim(), ignoreCase: true, out var parsed))
+        {
+            return parsed;
+        }
+
+        return AiTask.General;
+    }
 }
 
+/// <summary>
+/// <paramref name="Task"/> es el nombre (case-insensitive) de un
+/// <see cref="AiTask"/>: "jobInsights", "skillsExtraction", "cvParsing",
+/// "matchingRerank", "interviewQuestions", "feedbackSummary". Ausente o
+/// desconocido → General (modelo por defecto). El modelo por tarea se
+/// configura en Ai:Models:{Tarea} de ESTE servicio (último salto).
+/// </summary>
 public sealed record CompleteRequest(
     string SystemPrompt,
-    string UserPrompt);
+    string UserPrompt,
+    string? Task);

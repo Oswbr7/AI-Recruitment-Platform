@@ -63,7 +63,8 @@ public sealed class ExtractJobSkillsHandler
             $"Departamento: {job.Department}\n" +
             $"Descripción:\n{job.Description}";
 
-        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt, cancellationToken);
+        var raw = await _llm.CompleteAsync(SystemPrompt, userPrompt,
+            task: AiTask.SkillsExtraction, cancellationToken);
 
         var skills = ParseAndSanitize(raw);
 

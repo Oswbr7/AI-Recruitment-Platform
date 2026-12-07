@@ -35,7 +35,8 @@ public class GenerateJobInsightsHandlerTests
         public Task<string> CompleteAsync(
             string systemPrompt,
             string userPrompt,
-            CancellationToken cancellationToken)
+            AiTask task = AiTask.General,
+            CancellationToken cancellationToken = default)
         {
             return Task.FromResult(response);
         }
