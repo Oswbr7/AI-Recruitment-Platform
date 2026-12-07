@@ -16,6 +16,20 @@ on:
   push:
     branches:
       - master
+    # Solo publica imagenes cuando cambia lo que las construye: un push de
+    # docs/README (como un worklog) ya no reconstruye las 8 imagenes.
+    paths:
+      - 'services/**'
+      - 'building-blocks/**'
+      - 'frontend/**'
+      - 'tools/**'
+      - 'infrastructure/docker/**'
+      - '**/Dockerfile'
+      - '.dockerignore'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'AIRecruitmentPlatform.slnx'
+      - 'global.json'
   # Permite publicar imagenes manualmente desde la UI de Actions.
   workflow_dispatch:
 

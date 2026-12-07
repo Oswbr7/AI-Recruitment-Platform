@@ -30,6 +30,22 @@ on:
       - master
     tags:
       - "v*"
+    # El deploy referencia imagenes por tag SHA: solo tiene sentido cuando el
+    # CD tambien construyo esas imagenes (mismas rutas de codigo). Un push de
+    # docs ya no dispara deploys que fallarian; los cambios SOLO de manifiestos
+    # se aplican con workflow_dispatch.
+    paths:
+      - 'services/**'
+      - 'building-blocks/**'
+      - 'frontend/**'
+      - 'tools/**'
+      - 'infrastructure/docker/**'
+      - '**/Dockerfile'
+      - '.dockerignore'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'AIRecruitmentPlatform.slnx'
+      - 'global.json'
   workflow_dispatch:
     inputs:
       environment:
