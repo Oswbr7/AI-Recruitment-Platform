@@ -11,7 +11,7 @@ public sealed class CreateCompanyEndpoint : IEndpoint
         app.MapPost("/api/companies", Handle)
             .WithName("CreateCompany")
             .WithTags("Companies")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

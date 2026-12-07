@@ -12,7 +12,7 @@ public sealed class GetInterviewByIdEndpoint : IEndpoint
         app.MapGet("/api/interviews/{id:guid}", Handle)
             .WithName("GetInterviewById")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

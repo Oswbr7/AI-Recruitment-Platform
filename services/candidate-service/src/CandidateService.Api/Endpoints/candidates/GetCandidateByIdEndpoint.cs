@@ -12,7 +12,7 @@ public sealed class GetCandidateByIdEndpoint : IEndpoint
         app.MapGet("/api/candidates/{id:guid}", Handle)
             .WithName("GetCandidateById")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

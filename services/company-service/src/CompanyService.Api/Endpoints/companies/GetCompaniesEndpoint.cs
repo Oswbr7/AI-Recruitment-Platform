@@ -12,7 +12,7 @@ public sealed class GetCompaniesEndpoint : IEndpoint
         app.MapGet("/api/companies", Handle)
             .WithName("GetCompanies")
             .WithTags("Companies")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

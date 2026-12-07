@@ -9,7 +9,7 @@ public class SubmitApplicationValidatorTests
     private readonly SubmitApplicationValidator _validator = new();
 
     private static SubmitApplicationCommand ValidCommand() =>
-        new(Guid.NewGuid(), Guid.NewGuid(), ApplicationSource.Portal, "Nota de portada");
+        new(Guid.NewGuid(), Guid.NewGuid(), ApplicationSource.Portal, "Nota de portada", Guid.NewGuid(), IsManager: true);
 
     [Fact]
     public void ValidCommand_Passes()

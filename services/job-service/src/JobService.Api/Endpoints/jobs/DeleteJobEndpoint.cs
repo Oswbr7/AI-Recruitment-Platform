@@ -11,7 +11,7 @@ public sealed class DeleteJobEndpoint : IEndpoint
         app.MapDelete("/api/jobs/{id:guid}", Handle)
             .WithName("DeleteJob")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

@@ -15,7 +15,7 @@ public sealed class ExtractJobSkillsEndpoint : IEndpoint
         app.MapPost("/api/jobs/{id:guid}/extract-skills", Handle)
             .WithName("ExtractJobSkills")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

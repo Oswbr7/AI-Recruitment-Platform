@@ -12,7 +12,7 @@ public sealed class CloseJobEndpoint : IEndpoint
         app.MapPost("/api/jobs/{id:guid}/close", Handle)
             .WithName("CloseJob")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

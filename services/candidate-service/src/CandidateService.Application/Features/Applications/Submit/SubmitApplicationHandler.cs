@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using CandidateService.Application.Features.Applications.Common;
 using CandidateService.Domain.Entities;
 using CandidateService.Domain.Repositories;
@@ -34,6 +35,17 @@ public sealed class SubmitApplicationHandler
 
         if (!candidateExists)
             return null;
+
+        // Propiedad: un Candidate solo aplica con SU perfil (auditoría de
+        // permisos 2026-12-01); los managers (Admin/Recruiter) pueden en
+        // nombre de cualquiera.
+        if (!request.IsManager)
+        {
+            var own = await _candidates.GetByUserIdAsync(request.UserId, cancellationToken);
+
+            if (own is null || own.Id != request.CandidateId)
+                throw new DomainException(ApplicationErrors.NotOwnApplication);
+        }
 
         // La vacante vive en job-service: NO se valida aquí (consistencia
         // eventual documentada en architecture.md).

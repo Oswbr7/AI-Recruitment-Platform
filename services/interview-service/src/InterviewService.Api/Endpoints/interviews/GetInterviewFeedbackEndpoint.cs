@@ -12,7 +12,7 @@ public sealed class GetInterviewFeedbackEndpoint : IEndpoint
         app.MapGet("/api/interviews/{id:guid}/feedback", Handle)
             .WithName("GetInterviewFeedback")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

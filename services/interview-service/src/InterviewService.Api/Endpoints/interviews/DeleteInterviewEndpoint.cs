@@ -11,7 +11,7 @@ public sealed class DeleteInterviewEndpoint : IEndpoint
         app.MapDelete("/api/interviews/{id:guid}", Handle)
             .WithName("DeleteInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

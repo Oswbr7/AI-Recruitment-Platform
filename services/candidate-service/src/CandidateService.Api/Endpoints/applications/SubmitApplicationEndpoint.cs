@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CandidateService.Application.Features.Applications.Common;
 using CandidateService.Application.Features.Applications.Submit;
 using CandidateService.Domain.Enums;
@@ -17,15 +18,25 @@ public sealed class SubmitApplicationEndpoint : IEndpoint
 
     private static async Task<IResult> Handle(
         SubmitApplicationRequest request,
+        ClaimsPrincipal principal,
         ISender sender,
         CancellationToken cancellationToken)
     {
+        var userId = Guid.Parse(
+            principal.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? principal.FindFirstValue("sub")
+                ?? throw new InvalidOperationException("El JWT no contiene el claim 'sub'."));
+
+        var isManager = principal.IsInRole("Admin") || principal.IsInRole("Recruiter");
+
         var response = await sender.Send(
             new SubmitApplicationCommand(
                 request.CandidateId,
                 request.JobId,
                 request.Source,
-                request.CoverNote),
+                request.CoverNote,
+                userId,
+                isManager),
             cancellationToken);
 
         if (response is null)

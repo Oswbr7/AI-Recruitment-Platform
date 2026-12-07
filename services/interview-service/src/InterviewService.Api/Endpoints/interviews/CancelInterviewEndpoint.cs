@@ -12,7 +12,7 @@ public sealed class CancelInterviewEndpoint : IEndpoint
         app.MapPost("/api/interviews/{id:guid}/cancel", Handle)
             .WithName("CancelInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

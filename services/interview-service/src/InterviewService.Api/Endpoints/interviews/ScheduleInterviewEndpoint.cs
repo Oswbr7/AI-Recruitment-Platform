@@ -11,7 +11,7 @@ public sealed class ScheduleInterviewEndpoint : IEndpoint
         app.MapPost("/api/interviews", Handle)
             .WithName("ScheduleInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

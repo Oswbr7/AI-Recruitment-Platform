@@ -15,7 +15,7 @@ public sealed class ParseCvEndpoint : IEndpoint
         app.MapPost("/api/candidates/{id:guid}/cv/parse", Handle)
             .WithName("ParseCv")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

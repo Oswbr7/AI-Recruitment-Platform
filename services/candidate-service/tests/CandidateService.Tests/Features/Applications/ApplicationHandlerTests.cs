@@ -19,7 +19,7 @@ public class SubmitApplicationHandlerTests
         new(_candidates.Object, _applications.Object, _unitOfWork.Object);
 
     private static SubmitApplicationCommand Command() =>
-        new(Guid.NewGuid(), Guid.NewGuid(), ApplicationSource.Manual, null);
+        new(Guid.NewGuid(), Guid.NewGuid(), ApplicationSource.Manual, null, Guid.NewGuid(), IsManager: true);
 
     [Fact]
     public async Task Handle_CandidateNotFound_ReturnsNull()

@@ -12,7 +12,7 @@ public sealed class RejectApplicationEndpoint : IEndpoint
         app.MapPost("/api/applications/{id:guid}/reject", Handle)
             .WithName("RejectApplication")
             .WithTags("Applications")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

@@ -18,7 +18,7 @@ public sealed class UploadCvEndpoint : IEndpoint
         app.MapPost("/api/candidates/{id:guid}/cv", Handle)
             .WithName("UploadCv")
             .WithTags("Candidates")
-            .RequireAuthorization()
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"))
             // Minimal API con IFormFile exige antiforgery por defecto; la
             // auth aquí es JWT Bearer (no cookies), no aplica.
             .DisableAntiforgery();

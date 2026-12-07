@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Common.Errors;
 using CandidateService.Application.Features.Applications.Common;
 using CandidateService.Domain.Repositories;
 using MediatR;
@@ -31,6 +32,16 @@ public sealed class WithdrawApplicationHandler
 
         if (application is null)
             return null;
+
+        // Propiedad: un Candidate solo se retira de lo suyo (auditoría de
+        // permisos 2026-12-01); los managers pueden retirar en gestión.
+        if (!request.IsManager)
+        {
+            var own = await Candidates.GetByUserIdAsync(request.UserId, cancellationToken);
+
+            if (own is null || own.Id != application.CandidateId)
+                throw new DomainException(ApplicationErrors.NotOwnApplication);
+        }
 
         application.Withdraw();
 

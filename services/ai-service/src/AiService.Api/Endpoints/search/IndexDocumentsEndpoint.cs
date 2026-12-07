@@ -17,7 +17,7 @@ public sealed class IndexDocumentsEndpoint : IEndpoint
         app.MapPost("/api/search/index", Handle)
             .WithName("IndexDocuments")
             .WithTags("Search")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

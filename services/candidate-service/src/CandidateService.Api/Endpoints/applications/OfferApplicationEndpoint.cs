@@ -12,7 +12,7 @@ public sealed class OfferApplicationEndpoint : IEndpoint
         app.MapPost("/api/applications/{id:guid}/offer", Handle)
             .WithName("OfferApplication")
             .WithTags("Applications")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

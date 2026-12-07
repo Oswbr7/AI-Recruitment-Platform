@@ -13,7 +13,7 @@ public sealed class MoveCandidateStageEndpoint : IEndpoint
         app.MapPost("/api/candidates/{id:guid}/move", Handle)
             .WithName("MoveCandidateStage")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

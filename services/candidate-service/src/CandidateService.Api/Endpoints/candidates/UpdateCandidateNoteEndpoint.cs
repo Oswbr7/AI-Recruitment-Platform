@@ -12,7 +12,7 @@ public sealed class UpdateCandidateNoteEndpoint : IEndpoint
         app.MapPut("/api/candidates/{id:guid}/notes/{noteId:guid}", Handle)
             .WithName("UpdateCandidateNote")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

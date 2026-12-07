@@ -12,7 +12,7 @@ public sealed class ReopenJobEndpoint : IEndpoint
         app.MapPost("/api/jobs/{id:guid}/reopen", Handle)
             .WithName("ReopenJob")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

@@ -12,7 +12,7 @@ public sealed class StartReviewApplicationEndpoint : IEndpoint
         app.MapPost("/api/applications/{id:guid}/start-review", Handle)
             .WithName("StartReviewApplication")
             .WithTags("Applications")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

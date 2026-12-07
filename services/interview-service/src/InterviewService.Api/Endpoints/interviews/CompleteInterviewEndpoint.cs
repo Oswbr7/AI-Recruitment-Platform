@@ -12,7 +12,7 @@ public sealed class CompleteInterviewEndpoint : IEndpoint
         app.MapPost("/api/interviews/{id:guid}/complete", Handle)
             .WithName("CompleteInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

@@ -12,7 +12,7 @@ public sealed class AddCompanyContactEndpoint : IEndpoint
         app.MapPost("/api/companies/{id:guid}/contacts", Handle)
             .WithName("AddCompanyContact")
             .WithTags("Companies")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

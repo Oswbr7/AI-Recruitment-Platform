@@ -11,7 +11,7 @@ public sealed class CreateJobEndpoint : IEndpoint
         app.MapPost("/api/jobs", Handle)
             .WithName("CreateJob")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

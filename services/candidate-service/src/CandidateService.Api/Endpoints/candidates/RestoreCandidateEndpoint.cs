@@ -12,7 +12,7 @@ public sealed class RestoreCandidateEndpoint : IEndpoint
         app.MapPost("/api/candidates/{id:guid}/restore", Handle)
             .WithName("RestoreCandidate")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

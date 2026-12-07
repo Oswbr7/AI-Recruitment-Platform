@@ -11,7 +11,7 @@ public sealed class CreateCandidateEndpoint : IEndpoint
         app.MapPost("/api/candidates", Handle)
             .WithName("CreateCandidate")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

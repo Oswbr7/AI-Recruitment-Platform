@@ -12,7 +12,7 @@ public sealed class UpdateCompanyLogoEndpoint : IEndpoint
         app.MapPut("/api/companies/{id:guid}/logo", Handle)
             .WithName("UpdateCompanyLogo")
             .WithTags("Companies")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

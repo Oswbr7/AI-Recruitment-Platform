@@ -12,7 +12,7 @@ public sealed class ToInterviewingApplicationEndpoint : IEndpoint
         app.MapPost("/api/applications/{id:guid}/to-interviewing", Handle)
             .WithName("ToInterviewingApplication")
             .WithTags("Applications")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

@@ -13,7 +13,7 @@ public sealed class UpdateInterviewEndpoint : IEndpoint
         app.MapPut("/api/interviews/{id:guid}", Handle)
             .WithName("UpdateInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

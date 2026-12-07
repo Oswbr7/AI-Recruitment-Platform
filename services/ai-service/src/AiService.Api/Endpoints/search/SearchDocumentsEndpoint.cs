@@ -16,7 +16,7 @@ public sealed class SearchDocumentsEndpoint : IEndpoint
         app.MapGet("/api/search", Handle)
             .WithName("SearchDocuments")
             .WithTags("Search")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

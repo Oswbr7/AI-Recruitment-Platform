@@ -13,7 +13,7 @@ public sealed class SubmitInterviewFeedbackEndpoint : IEndpoint
         app.MapPost("/api/interviews/{id:guid}/feedback", Handle)
             .WithName("SubmitInterviewFeedback")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

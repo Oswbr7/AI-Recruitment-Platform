@@ -16,7 +16,7 @@ public sealed class GenerateFeedbackSummaryEndpoint : IEndpoint
         app.MapPost("/api/candidates/{candidateId:guid}/feedback-summary", Handle)
             .WithName("GenerateFeedbackSummary")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

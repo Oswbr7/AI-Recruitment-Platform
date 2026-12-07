@@ -12,7 +12,7 @@ public sealed class ArchiveCandidateEndpoint : IEndpoint
         app.MapPost("/api/candidates/{id:guid}/archive", Handle)
             .WithName("ArchiveCandidate")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

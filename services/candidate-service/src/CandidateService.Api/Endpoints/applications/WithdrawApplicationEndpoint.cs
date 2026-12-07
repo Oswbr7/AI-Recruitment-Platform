@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CandidateService.Application.Features.Applications.Common;
 using CandidateService.Application.Features.Applications.Withdraw;
 using BuildingBlocks.Application.Common.Http;
@@ -17,11 +18,19 @@ public sealed class WithdrawApplicationEndpoint : IEndpoint
 
     private static async Task<IResult> Handle(
         Guid id,
+        ClaimsPrincipal principal,
         ISender sender,
         CancellationToken cancellationToken)
     {
+        var userId = Guid.Parse(
+            principal.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? principal.FindFirstValue("sub")
+                ?? throw new InvalidOperationException("El JWT no contiene el claim 'sub'."));
+
+        var isManager = principal.IsInRole("Admin") || principal.IsInRole("Recruiter");
+
         var response = await sender.Send(
-            new WithdrawApplicationCommand(id),
+            new WithdrawApplicationCommand(id, userId, isManager),
             cancellationToken);
 
         if (response is null)

@@ -16,7 +16,7 @@ public sealed class GenerateInterviewQuestionsEndpoint : IEndpoint
         app.MapPost("/api/interviews/{id:guid}/questions", Handle)
             .WithName("GenerateInterviewQuestions")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

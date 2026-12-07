@@ -12,7 +12,7 @@ public sealed class RescheduleInterviewEndpoint : IEndpoint
         app.MapPost("/api/interviews/{id:guid}/reschedule", Handle)
             .WithName("RescheduleInterview")
             .WithTags("Interviews")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

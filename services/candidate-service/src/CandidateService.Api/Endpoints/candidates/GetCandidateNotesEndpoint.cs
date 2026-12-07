@@ -12,7 +12,7 @@ public sealed class GetCandidateNotesEndpoint : IEndpoint
         app.MapGet("/api/candidates/{id:guid}/notes", Handle)
             .WithName("GetCandidateNotes")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

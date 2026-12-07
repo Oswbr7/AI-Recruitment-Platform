@@ -12,7 +12,7 @@ public sealed class RestoreCompanyEndpoint : IEndpoint
         app.MapPost("/api/companies/{id:guid}/restore", Handle)
             .WithName("RestoreCompany")
             .WithTags("Companies")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

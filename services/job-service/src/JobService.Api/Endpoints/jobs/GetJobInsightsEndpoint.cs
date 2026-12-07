@@ -11,7 +11,7 @@ public sealed class GetJobInsightsEndpoint : IEndpoint
         app.MapGet("/api/jobs/{id:guid}/ai-insights", Handle)
             .WithName("GetJobInsights")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

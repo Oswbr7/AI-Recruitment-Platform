@@ -18,6 +18,11 @@ public static class ApplicationErrors
         "You can only respond to offers on your own applications.",
         ErrorType.Forbidden);
 
+    public static readonly Error NotOwnApplication = new(
+        "Applications.NotOwnApplication",
+        "You can only act on your own applications.",
+        ErrorType.Forbidden);
+
     public static readonly Error OfferNotFound = new(
         "Applications.OfferNotFound",
         "No offer found for this application.",

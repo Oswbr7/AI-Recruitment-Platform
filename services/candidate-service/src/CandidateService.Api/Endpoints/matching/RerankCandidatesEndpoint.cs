@@ -17,7 +17,7 @@ public sealed class RerankCandidatesEndpoint : IEndpoint
         app.MapPost("/api/matching/rerank", Handle)
             .WithName("RerankCandidates")
             .WithTags("Matching")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

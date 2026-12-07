@@ -11,7 +11,7 @@ public sealed class DownloadCvEndpoint : IEndpoint
         app.MapGet("/api/candidates/{id:guid}/cv", Handle)
             .WithName("DownloadCv")
             .WithTags("Candidates")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(

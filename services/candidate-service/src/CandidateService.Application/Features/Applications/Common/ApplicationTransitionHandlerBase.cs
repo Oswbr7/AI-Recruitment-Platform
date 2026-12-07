@@ -31,6 +31,9 @@ public abstract class ApplicationTransitionHandlerBase
         _metrics = metrics;
     }
 
+    /// <summary>Candidatos: lo usan los handlers que validan propiedad (withdraw).</summary>
+    protected ICandidateRepository Candidates => _candidates;
+
     /// <summary>Cuenta la transición del pipeline (métrica de negocio OTel).</summary>
     protected void RecordTransition(JobApplication application) =>
         _metrics?.ApplicationTransitioned(application.Status.ToString());

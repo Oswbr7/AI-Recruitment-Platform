@@ -12,7 +12,7 @@ public sealed class DuplicateJobEndpoint : IEndpoint
         app.MapPost("/api/jobs/{id:guid}/duplicate", Handle)
             .WithName("DuplicateJob")
             .WithTags("Jobs")
-            .RequireAuthorization();
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
     }
 
     private static async Task<IResult> Handle(
