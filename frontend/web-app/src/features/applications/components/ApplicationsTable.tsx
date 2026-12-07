@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useState } from "react";
 
 import {
     Table,
@@ -16,6 +17,8 @@ import { EmptyState } from "@/shared/components/empty-state/EmptyState";
 import { ApplicationStatus } from "../types/Application";
 import type { Application, ApplicationSource } from "../types/Application";
 import { ApplicationStatusBadge } from "./ApplicationStatusBadge";
+import { CandidateOfferActions } from "./CandidateOfferActions";
+import { OfferSheet } from "./OfferSheet";
 import { useApplicationTransition } from "../hooks/useApplications";
 
 const TERMINAL: string[] = [ApplicationStatus.Rejected, ApplicationStatus.Withdrawn];
@@ -86,6 +89,10 @@ export function ApplicationsTable({
 }: Props) {
     const transition = useApplicationTransition();
 
+    // La transición 'offer' lleva payload (salario/expiración/mensaje): abre
+    // el sheet en vez de hacer POST directo.
+    const [offerTarget, setOfferTarget] = useState<Application | null>(null);
+
     if (isLoading) return <LoadingSpinner />;
 
     if (!applications || applications.length === 0) {
@@ -93,6 +100,12 @@ export function ApplicationsTable({
     }
 
     function handleTransition(id: string, name: string, action: string) {
+        if (action === "offer") {
+            const application = applications?.find((a) => a.id === id);
+            if (application) setOfferTarget(application);
+            return;
+        }
+
         transition.mutate(
             { id, transition: action as never },
             {
@@ -170,11 +183,26 @@ export function ApplicationsTable({
                                         ))}
                                     </div>
                                 )}
+
+                                {actionsMode === "candidate" &&
+                                    application.status === ApplicationStatus.Offered && (
+                                        <CandidateOfferActions applicationId={application.id} />
+                                    )}
                             </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
             </Table>
+
+            {offerTarget && (
+                <OfferSheet
+                    open
+                    applicationId={offerTarget.id}
+                    onOpenChange={(open) => {
+                        if (!open) setOfferTarget(null);
+                    }}
+                />
+            )}
         </div>
     );
 }

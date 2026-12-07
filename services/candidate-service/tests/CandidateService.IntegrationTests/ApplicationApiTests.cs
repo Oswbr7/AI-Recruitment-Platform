@@ -134,7 +134,9 @@ public class ApplicationApiTests : IDisposable
 
         // Applied -> Offered salta estados: la invariante de dominio lanza
         // InvalidOperationException -> HTTP 409 via GlobalExceptionHandler.
-        var offer = await _client.PostAsync($"/api/applications/{id}/offer", null);
+        var offer = await _client.PostAsync(
+            $"/api/applications/{id}/offer",
+            new StringContent("{}", Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.Conflict, offer.StatusCode);
     }
 
@@ -160,7 +162,11 @@ public class ApplicationApiTests : IDisposable
 
     private async Task AssertTransition(Guid id, string verb, string expectedStatus)
     {
-        var response = await _client.PostAsync($"/api/applications/{id}/{verb}", null);
+        // Body JSON vacio: 'offer' ahora acepta payload opcional (los demas
+        // verbos lo ignoran).
+        var response = await _client.PostAsync(
+            $"/api/applications/{id}/{verb}",
+            new StringContent("{}", Encoding.UTF8, "application/json"));
         response.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(expectedStatus, doc.RootElement.GetProperty("data").GetProperty("status").GetString());

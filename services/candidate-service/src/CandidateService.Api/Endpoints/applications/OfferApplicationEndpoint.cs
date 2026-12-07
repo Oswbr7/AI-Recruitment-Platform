@@ -17,11 +17,17 @@ public sealed class OfferApplicationEndpoint : IEndpoint
 
     private static async Task<IResult> Handle(
         Guid id,
+        OfferApplicationRequest request,
         ISender sender,
         CancellationToken cancellationToken)
     {
         var response = await sender.Send(
-            new OfferApplicationCommand(id),
+            new OfferApplicationCommand(
+                id,
+                request.SalaryAmount,
+                request.SalaryCurrency,
+                request.ExpiresAt,
+                request.Message),
             cancellationToken);
 
         if (response is null)
@@ -30,3 +36,9 @@ public sealed class OfferApplicationEndpoint : IEndpoint
         return Results.Ok(Result<ApplicationResponse>.Ok(response));
     }
 }
+
+public sealed record OfferApplicationRequest(
+    decimal? SalaryAmount,
+    string? SalaryCurrency,
+    DateTime? ExpiresAt,
+    string? Message);

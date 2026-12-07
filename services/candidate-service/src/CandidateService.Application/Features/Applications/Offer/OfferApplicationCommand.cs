@@ -3,5 +3,13 @@ using MediatR;
 
 namespace CandidateService.Application.Features.Applications.Offer;
 
-public sealed record OfferApplicationCommand(Guid Id)
+/// <summary>
+/// Transición a Offered + creación de la oferta con salario/expiración/mensaje.
+/// </summary>
+public sealed record OfferApplicationCommand(
+    Guid Id,
+    decimal? SalaryAmount,
+    string? SalaryCurrency,
+    DateTime? ExpiresAt,
+    string? Message)
     : IRequest<ApplicationResponse?>;

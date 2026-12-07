@@ -1,9 +1,11 @@
+using BuildingBlocks.Application.Common.Errors;
 using CandidateService.Application.Features.Applications.Offer;
 using CandidateService.Application.Features.Applications.Submit;
 using CandidateService.Domain.Entities;
 using CandidateService.Domain.Enums;
 using CandidateService.Domain.Repositories;
 using Moq;
+using OfferEntity = CandidateService.Domain.Entities.Offer;
 
 namespace CandidateService.Tests.Features.Applications;
 
@@ -85,6 +87,7 @@ public class SubmitApplicationHandlerTests
 public class OfferApplicationHandlerTests
 {
     private readonly Mock<IJobApplicationRepository> _applications = new();
+    private readonly Mock<IOfferRepository> _offers = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICandidateRepository> _candidates = new();
     private readonly Mock<INotificationRepository> _notifications = new();
@@ -92,6 +95,7 @@ public class OfferApplicationHandlerTests
     private OfferApplicationHandler CreateHandler() =>
         new(
             _applications.Object,
+            _offers.Object,
             _unitOfWork.Object,
             _candidates.Object,
             _notifications.Object);
@@ -111,7 +115,7 @@ public class OfferApplicationHandlerTests
             .ReturnsAsync((JobApplication?)null);
 
         var result = await CreateHandler().Handle(
-            new OfferApplicationCommand(Guid.NewGuid()), CancellationToken.None);
+            new OfferApplicationCommand(Guid.NewGuid(), null, null, null, null), CancellationToken.None);
 
         Assert.Null(result);
         _unitOfWork.Verify(
@@ -132,10 +136,23 @@ public class OfferApplicationHandlerTests
             .ReturnsAsync(Candidate.Create("Flujo", "Completo", "flujo@example.com", userId: ownerId));
 
         var result = await CreateHandler().Handle(
-            new OfferApplicationCommand(application.Id), CancellationToken.None);
+            new OfferApplicationCommand(application.Id, 85000m, "USD", null, "Welcome aboard!"),
+            CancellationToken.None);
 
         Assert.NotNull(result);
         Assert.Equal("Offered", result!.Status);
+
+        // La oferta se persiste con salario y default de expiracion (7 dias).
+        _offers.Verify(
+            x => x.AddAsync(
+                It.Is<OfferEntity>(o =>
+                    o.JobApplicationId == application.Id &&
+                    o.SalaryAmount == 85000m &&
+                    o.SalaryCurrency == "USD" &&
+                    o.ExpiresAt > DateTime.UtcNow.AddDays(6) &&
+                    o.Status == OfferStatus.Pending),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
 
         _applications.Verify(
             x => x.UpdateAsync(application, It.IsAny<CancellationToken>()),
@@ -157,6 +174,31 @@ public class OfferApplicationHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ActiveOfferAlreadyExists_ThrowsConflict()
+    {
+        var application = InterviewingApplication();
+        _applications.Setup(x => x.GetByIdAsync(application.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(application);
+
+        _offers.Setup(x => x.GetActiveByApplicationIdAsync(application.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(OfferEntity.Create(
+                application.Id, 1m, null, DateTime.UtcNow.AddDays(3), null, DateTime.UtcNow));
+
+        await Assert.ThrowsAsync<DomainException>(() =>
+            CreateHandler().Handle(
+                new OfferApplicationCommand(application.Id, null, null, null, null),
+                CancellationToken.None));
+
+        // Nada se persiste.
+        _offers.Verify(
+            x => x.AddAsync(It.IsAny<OfferEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        _unitOfWork.Verify(
+            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_UnlinkedProfile_DoesNotNotify()
     {
         var application = InterviewingApplication();
@@ -168,7 +210,7 @@ public class OfferApplicationHandlerTests
             .ReturnsAsync(Candidate.Create("Sin", "Vinculo", "sin@example.com"));
 
         var result = await CreateHandler().Handle(
-            new OfferApplicationCommand(application.Id), CancellationToken.None);
+            new OfferApplicationCommand(application.Id, null, null, null, null), CancellationToken.None);
 
         Assert.NotNull(result);
         _notifications.Verify(

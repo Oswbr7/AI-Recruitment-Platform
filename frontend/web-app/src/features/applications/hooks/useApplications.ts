@@ -7,6 +7,7 @@ import {
     type ApplicationTransition,
     type GetApplicationsParams,
 } from "../services/ApplicationsApi";
+import type { OfferRequest } from "../types/Offer";
 
 export function useApplications(params: GetApplicationsParams) {
     const merged = { page: 1, pageSize: 100, ...params };
@@ -39,6 +40,35 @@ export function useApplicationTransition() {
     return useMutation({
         mutationFn: ({ id, transition }: { id: string; transition: ApplicationTransition }) =>
             applicationsApi.transition(id, transition),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications.all }),
+    });
+}
+
+export function useOfferApplication() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, request }: { id: string; request: OfferRequest }) =>
+            applicationsApi.offer(id, request),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications.all }),
+    });
+}
+
+export function useApplicationOffer(applicationId: string | null) {
+    return useQuery({
+        queryKey: [...queryKeys.applications.all, "offer", applicationId] as const,
+        queryFn: () => applicationsApi.getOffer(applicationId!),
+        enabled: applicationId !== null,
+        retry: false,
+    });
+}
+
+export function useRespondToOffer() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, accept }: { id: string; accept: boolean }) =>
+            applicationsApi.respondToOffer(id, accept),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.applications.all }),
     });
 }
