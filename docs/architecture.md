@@ -2,7 +2,7 @@
 
 > Documento generado para servir de contexto completo y preciso del estado real del repositorio, de cara a planificar CI/CD y despliegue en Kubernetes. Refleja el código tal como existe hoy, no las especificaciones originales de los epics (que en varios casos asumían cosas distintas a lo realmente construido).
 >
-> **Última actualización: 2026-12-01** (sesión infra: observabilidad + S3 + deuda K8s — ver `docs/sessions/2026-12-01-infra-observabilidad-s3-k8s.md`): OpenTelemetry + Prometheus en BuildingBlocks (`/metrics` en los 6 servicios, trazas OTLP opt-in), provider S3 para CVs (`Storage:Provider=local|s3`), Component Kustomize para env compartido, TLS+HSTS en el ingress, Job de K8s para el seed. Historial: auth completo + calidad (2026-12-01), gateway ai-service, Etapas 1-5 IA, tests + Fase 3, Fase 2 kubernetes, Fases 0-1 CI/CD.
+> **Última actualización: 2026-12-07** (sesión "últimos toques" — ver `docs/sessions/2026-12-07-ultimos-toques-offers-routing-metricas-permisos.md`): Offers persiste la transición a Offered (salario/expiración/respuesta del candidato), routing de modelos por tarea en el gateway (`Ai:Models:{Tarea}` con fallback), métricas de negocio OTel (BusinessMetrics) y auditoría de permisos (rol explícito en gestión + propiedad sub→candidato en submit/withdraw). Historial: infra observabilidad/S3/k8s (2026-12-01), auth completo + calidad, gateway ai-service, Etapas 1-5 IA, tests + Fase 3, Fase 2 kubernetes, Fases 0-1 CI/CD.
 
 ## 1. Qué es esto
 
@@ -62,14 +62,14 @@ Los 5 servicios (`auth`, `job`, `candidate`, `company`, `interview`) siguen la m
 |---|---|---|---|---|
 | `auth-service` | 5000 | `recruitmentdb` | `/api/auth/*`, `/api/users/*` | Minimal API como los demás (migrado 2026-11-02); login devuelve `{accessToken, expiresAt, user}` |
 | `job-service` | 5001 | `jobservicedb` | `/api/jobs/*` | Paginado (`PagedResponse<T>`, desde 2026-11-06; antes era el único listado sin paginar) |
-| `candidate-service` | 5002 | `candidatedb` | `/api/candidates/*` | Paginado (`PagedResponse<T>`); sub-recursos: Notes y **Applications** (`/api/applications` — pipeline Applied→Reviewing→Interviewing→Offered + terminales Rejected/Withdrawn; una activa por candidato+vacante → 409; desde 2026-11-19, ver `docs/sessions/2026-11-19-applications.md`). Desde 2026-11-19: `Candidate.UserId` vincula perfil↔usuario (índice único parcial) con endpoints `GET/POST /api/candidates/me` y `GET /api/applications/mine` (resolución sub→candidato interna); el GET de aplicaciones con filtros libres es Admin/Recruiter — ver `docs/sessions/2026-11-19-mis-aplicaciones-candidate.md` |
+| `candidate-service` | 5002 | `candidatedb` | `/api/candidates/*` | Paginado (`PagedResponse<T>`); sub-recursos: Notes y **Applications** (`/api/applications` — pipeline Applied→Reviewing→Interviewing→Offered + terminales Rejected/Withdrawn; una activa por candidato+vacante → 409; desde 2026-11-19, ver `docs/sessions/2026-11-19-applications.md`). Desde 2026-11-19: `Candidate.UserId` vincula perfil↔usuario (índice único parcial) con endpoints `GET/POST /api/candidates/me` y `GET /api/applications/mine` (resolución sub→candidato interna); el GET de aplicaciones con filtros libres es Admin/Recruiter — ver `docs/sessions/2026-11-19-mis-aplicaciones-candidate.md`. **Desde 2026-12-07 la transición a Offered persiste una `Offer`** (salario/moneda, expiración default 7 días, mensaje; Pending→Accepted/Declined/Rescinded; una activa por aplicación — la valida el handler, no una UNIQUE filtrada: EF InMemory ignoraría el filtro): `GET /api/applications/{id}/offer` (manager siempre, Candidate solo la suya) + `POST .../offer/accept|decline` (propiedad sub→candidato) |
 | `company-service` | 5003 | `companydb` | `/api/companies/*` | Paginado; incluye sub-recurso de Contacts |
 | `interview-service` | 5004 | `interviewdb` | `/api/interviews/*` | Paginado; incluye sub-recurso de Feedback; `ScheduleInterview` valida duplicado candidato+vacante y solapamiento de agenda del recruiter (`InvalidOperationException` → 409) |
 | `postgres` | 5432 | (contenedor único, una BD por servicio) | — | Un solo contenedor Postgres 17 sirve las 5 bases |
 | `pgadmin` | 5050 | — | — | Agregado en Epic-006 |
 | `frontend` (nginx) | 5173 (contenedor) | — | — | Agregado en Epic-006 — antes solo corría con `npm run dev` fuera de Docker |
 
-Todos los servicios (excepto `auth-service` para login/register) requieren JWT Bearer (`RequireAuthorization()`); el JWT se emite únicamente por `auth-service`.
+Todos los servicios (excepto `auth-service` para login/register/reset) requieren JWT Bearer (`RequireAuthorization()`); el JWT se emite únicamente por `auth-service`. **Auditoría de permisos (2026-12-07)**: los endpoints de gestión tienen rol explícito `RequireRole("Admin","Recruiter")` (~56: gestión de jobs/interviews/companies/candidates/applications, matching rerank, directorio de usuarios, búsqueda semántica); quedan genéricos solo portal legítimo (catálogo de vacantes, gateway LLM) y self-scoped con verificación de propiedad sub→candidato (notifications, `/me`, `/mine`, offer get/respond, submit/withdraw).
 
 ## 5. Autenticación / JWT
 
@@ -154,7 +154,7 @@ app.Run();
 | **Errores** | `IExceptionHandler` único (`BuildingBlocks.Infrastructure.Middlewares.GlobalExceptionHandler`) → RFC7807 `ProblemDetails`/`ValidationProblemDetails` (400 validación, 409 `InvalidOperationException`, 500 default). |
 | **Swagger** | Los 5 servicios lo exponen ahora (antes solo 4/5), con esquema de seguridad JWT Bearer, solo en Development. |
 | **API Versioning** | **No implementado** — rutas siguen siendo `/api/jobs` sin prefijo `/v1/`. Decisión deliberada para no romper los API clients del frontend; si se necesita versionado real más adelante, es un cambio de rutas + API clients del frontend, no trivial. |
-| **OpenTelemetry / Prometheus** | **Implementado (2026-12-01)** en BuildingBlocks: `AddPlatformObservability(serviceName)` (métricas ASP.NET Core + HttpClient + runtime, expuestas en `/metrics` anónimo para scraping; trazas ASP.NET Core + HttpClient exportadas por OTLP **solo si `Observability:OtlpEndpoint` está configurado** — sin collector, cero costo). Config en `Observability:*`. |
+| **OpenTelemetry / Prometheus** | **Implementado (2026-12-01, métricas de negocio 2026-12-07)** en BuildingBlocks: `AddPlatformObservability(serviceName)` (métricas ASP.NET Core + HttpClient + runtime, expuestas en `/metrics` anónimo para scraping; trazas ASP.NET Core + HttpClient exportadas por OTLP **solo si `Observability:OtlpEndpoint` está configurado** — sin collector, cero costo). `BusinessMetrics` (BuildingBlocks.Application): counters `applications.submitted`, `applications.transitions` (tag to_status), `interviews.completed`, `llm.completions` (tags task + modelo resuelto post-routing). Config en `Observability:*`. |
 
 ## 9. Base de datos y migraciones
 
