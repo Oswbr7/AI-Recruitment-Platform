@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guía de estudio — AI Recruitment Platform</title>
+<style>
+/* ============================================================
+   AI RECRUITMENT PLATFORM — GUÍA DE ESTUDIO INTERACTIVA
+   Un solo archivo autocontenido: CSS + JS + SVG inline.
+   Tema oscuro coherente con la UI del proyecto.
+   ============================================================ */
+:root {
+    --bg: #0d1117;
+    --bg-2: #161b22;
+    --panel: #1a2230;
+    --panel-2: #212b3d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #a371f7;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --pink: #f778ba;
+    --cyan: #39c5cf;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+}
+code, pre, kbd { font-family: var(--mono); }
+code {
+    background: #2d333b;
+    padding: 0.15em 0.4em;
+    border-radius: 5px;
+    font-size: 0.88em;
+    color: #a5d6ff;
+}
+pre {
+    background: #10151d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+pre code { background: none; padding: 0; color: #c9d1d9; }
+h1, h2, h3, h4 { line-height: 1.3; }
+h2 {
+    font-size: 1.7rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4em;
+    margin-top: 0;
+}
+h3 { color: var(--accent); margin-top: 2em; }
+h4 { color: var(--accent-2); margin-bottom: 0.4em; }
+a { color: var(--accent); }
+section { scroll-margin-top: 20px; margin-bottom: 4.5rem; }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+    width: 290px;
+    flex-shrink: 0;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    padding: 22px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+.sidebar .brand {
+    font-weight: 700;
+    font-size: 1.02rem;
+    margin-bottom: 2px;
+}
+.sidebar .brand span { color: var(--accent); }
+.sidebar .tagline { color: var(--muted); font-size: 0.78rem; margin-bottom: 16px; }
+#nav-search {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    outline: none;
+}
+#nav-search:focus { border-color: var(--accent); }
+.sidebar nav a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.86rem;
+    border-left: 3px solid transparent;
+}
+.sidebar nav a:hover { background: var(--panel); color: var(--text); }
+.sidebar nav a.active {
+    color: var(--accent);
+    background: var(--panel);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+.sidebar .nav-group {
+    margin: 14px 0 4px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 0 10px;
+}
+.main {
+    flex: 1;
+    padding: 36px 44px 90px;
+    max-width: 1060px;
+}
+@media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .main { padding: 24px 18px 60px; }
+}
+
+/* ---------- Componentes ---------- */
+.hero {
+    background: linear-gradient(135deg, #161b22 0%, #1a2333 55%, #231a33 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 34px 34px 28px;
+    margin-bottom: 3rem;
+}
+.hero h1 { margin: 0 0 8px; font-size: 2rem; }
+.hero p { color: var(--muted); max-width: 62ch; margin: 6px 0; }
+.hero .meta { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.badge {
+    display: inline-block;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 20px;
+    padding: 2px 11px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin: 2px 3px 2px 0;
+}
+.badge.blue { color: var(--accent); border-color: #1f4f82; background: #12233a; }
+.badge.green { color: var(--green); border-color: #1d4726; background: #12261a; }
+.badge.purple { color: var(--accent-2); border-color: #3d2a6e; background: #221a3a; }
+.badge.orange { color: var(--orange); border-color: #5c3d16; background: #2a1f10; }
+.badge.pink { color: var(--pink); border-color: #6e2a4e; background: #2e1220; }
+.badge.cyan { color: var(--cyan); border-color: #1c5c62; background: #0f2a2d; }
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 14px 0;
+}
+.card h4:first-child { margin-top: 0; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.callout {
+    border-left: 4px solid var(--accent);
+    background: #12233a55;
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+}
+.callout.warn { border-left-color: var(--orange); background: #2a1f1055; }
+.callout.danger { border-left-color: var(--red); background: #2e141855; }
+.callout.ok { border-left-color: var(--green); background: #12261a55; }
+.callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 14px 0; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--bg-2); color: var(--accent); font-weight: 600; }
+tr:nth-child(even) td { background: #161b2244; }
+
+kbd {
+    background: #2d333b;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 0.8em;
+}
+
+/* Tarjetas "¿por qué?" expandibles */
+details.why {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 12px 0;
+    overflow: hidden;
+}
+details.why summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+details.why summary::before {
+    content: "▸";
+    color: var(--accent);
+    transition: transform 0.2s;
+    font-size: 0.8rem;
+}
+details.why[open] summary::before { transform: rotate(90deg); }
+details.why summary:hover { background: var(--panel-2); }
+details.why .body { padding: 0 18px 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+details.why .q {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.85rem;
+}
+
+/* ---------- Diagrama interactivo ---------- */
+.diagram-wrap {
+    background: #0b0f16;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 16px 0;
+}
+.diagram-wrap svg { width: 100%; height: auto; display: block; }
+.node { cursor: pointer; }
+.node rect {
+    fill: #1a2230;
+    stroke: #30363d;
+    stroke-width: 1.5;
+    transition: stroke 0.15s, fill 0.15s;
+}
+.node:hover rect { stroke: var(--accent); fill: #223047; }
+.node.selected rect { stroke: var(--accent); stroke-width: 2.5; fill: #223047; }
+.node text { fill: var(--text); font-size: 13px; font-weight: 600; pointer-events: none; }
+.node .sub { fill: var(--muted); font-size: 10px; font-weight: 400; }
+.link { stroke: #3d444d; stroke-width: 1.6; fill: none; }
+.link:hover, .link.hot { stroke: var(--accent); stroke-width: 2.6; }
+.link-label { fill: var(--muted); font-size: 9.5px; pointer-events: none; }
+#diagram-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 12px;
+    min-height: 90px;
+}
+#diagram-panel h4 { margin-top: 0; color: var(--accent); }
+#diagram-panel .hint { color: var(--muted); }
+
+/* ---------- Máquina de estados ---------- */
+.sm-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.sm-state {
+    border: 1.5px solid var(--border);
+    background: var(--bg-2);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.25s;
+}
+.sm-state.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 14px #58a6ff33; }
+.sm-state.terminal-active { border-color: var(--green); color: var(--green); box-shadow: 0 0 14px #3fb95033; }
+.sm-arrow { color: var(--muted); }
+.sm-log {
+    background: #10151d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    min-height: 70px;
+    font-family: var(--mono);
+    color: var(--muted);
+    white-space: pre-wrap;
+}
+.controls { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+button.btn {
+    background: #21262d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: border-color 0.15s, background 0.15s;
+}
+button.btn:hover { border-color: var(--accent); background: #1c2a3d; }
+button.btn.primary { background: #1f4f82; border-color: #2f6cb3; }
+button.btn.primary:hover { background: #255d99; }
+button.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Secuencia paso a paso ---------- */
+.seq-step {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    background: var(--bg-2);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 16px;
+    margin: 8px 0;
+    opacity: 0.3;
+    transition: all 0.3s;
+    font-size: 0.88rem;
+}
+.seq-step.on { opacity: 1; border-left-color: var(--accent); background: var(--panel); }
+.seq-step.on b { color: var(--accent); }
+
+/* ---------- Timeline ---------- */
+.tl { position: relative; margin: 20px 0 8px; padding-left: 26px; border-left: 2px solid var(--border); }
+.tl-item { position: relative; margin-bottom: 18px; }
+.tl-item::before {
+    content: "";
+    position: absolute;
+    left: -33px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--accent);
+}
+.tl-item.green::before { border-color: var(--green); }
+.tl-item.purple::before { border-color: var(--accent-2); }
+.tl-item.orange::before { border-color: var(--orange); }
+.tl-item.pink::before { border-color: var(--pink); }
+.tl-item .date { color: var(--muted); font-size: 0.75rem; font-family: var(--mono); }
+.tl-item summary { cursor: pointer; font-weight: 600; }
+.tl-item summary:hover { color: var(--accent); }
+.tl-item .body { margin-top: 8px; }
+
+/* ---------- Línea de tiempo IA ---------- */
+.ai-flow { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; margin: 12px 0; }
+.ai-stage {
+    flex: 1;
+    min-width: 130px;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+}
+.ai-stage b { display: block; color: var(--accent-2); font-size: 0.85rem; margin-bottom: 4px; }
+.ai-arrow { align-self: center; color: var(--muted); }
+
+canvas.embed-canvas {
+    background: #0b0f16;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: block;
+    margin: 10px 0;
+    width: 100%;
+}
+
+.toc-note { color: var(--muted); font-size: 0.85rem; }
+footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); padding-top: 18px; margin-top: 40px; }
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">AI <span>Recruitment</span> Platform</div>
+    <div class="tagline">Guía de estudio interactiva — arquitectura, patrones, IA y decisiones</div>
+    <input id="nav-search" type="search" placeholder="Buscar sección…" />
+    <nav id="nav">
+        <div class="nav-group">Inicio</div>
+        <a href="#como-usar">Cómo usar esta guía</a>
+        <a href="#vision">Visión general: qué es un ATS</a>
+        <div class="nav-group">Sistema</div>
+        <a href="#arquitectura">🏛️ Arquitectura interactiva</a>
+        <a href="#servicios">Los 6 microservicios</a>
+        <a href="#pipeline">El pipeline ATS (animado)</a>
+        <a href="#comunicacion">Cómo se comunican</a>
+        <div class="nav-group">Patrones</div>
+        <a href="#patrones">Los patrones y el POR QUÉ</a>
+        <a href="#seguridad">Seguridad y roles</a>
+        <div class="nav-group">Inteligencia artificial</div>
+        <a href="#ia">La IA en el proyecto</a>
+        <a href="#ia-features">Las 7 features de IA</a>
+        <a href="#embeddings">Embeddings y pgvector</a>
+        <a href="#gateway-seq">El gateway LLM paso a paso</a>
+        <div class="nav-group">Cliente e infra</div>
+        <a href="#frontend">Frontend React</a>
+        <a href="#infra">BuildingBlocks e infra</a>
+        <a href="#observabilidad">Observabilidad</a>
+        <a href="#cicd">CI/CD y Kubernetes</a>
+        <a href="#testing">Estrategia de testing</a>
+        <div class="nav-group">Historia</div>
+        <a href="#historia">Línea temporal del proyecto</a>
+        <a href="#glosario">Glosario</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+    <h1>Guía de estudio — AI Recruitment Platform</h1>
+    <p>Una plataforma de reclutamiento (ATS) construida como <b>6 microservicios .NET&nbsp;10</b> + <b>React&nbsp;19</b> + <b>IA local con Ollama</b>, con un propósito declarado: <b>aprender en producción</b> los patrones de un sistema real.</p>
+    <p>Esta guía recopila, explica y conecta todo: cada módulo, cómo se comunican, por qué se eligió cada tecnología y patrón, el diseño del dominio, el papel de la IA y la infraestructura. Todo con ejemplos del código real y diagramas interactivos.</p>
+    <div class="meta">
+        <span class="badge blue">.NET 10 · Minimal APIs</span>
+        <span class="badge purple">React 19 · Vite · TypeScript</span>
+        <span class="badge green">Ollama · llama3.2 · pgvector</span>
+        <span class="badge orange">Docker · Kubernetes · CI/CD</span>
+        <span class="badge cyan">OpenTelemetry · Prometheus</span>
+        <span class="badge pink">327 tests backend + 40 frontend</span>
+    </div>
+</header>
+
+<!-- ==================== 1. CÓMO USAR ==================== -->
+<section id="como-usar">
+    <h2>1 · Cómo usar esta guía</h2>
+    <p>Está pensada para leerse en orden, pero cada sección es autónoma: si ya sabes qué es un microservicio, salta a la <a href="#arquitectura">arquitectura interactiva</a>; si te interesa la IA, ve directo a <a href="#ia">la sección de IA</a>.</p>
+    <div class="grid-3">
+        <div class="card">
+            <h4>🔍 Explora</h4>
+            <p>El <b>diagrama interactivo</b> es el mapa del sistema: haz clic en cualquier nodo para ver qué hace, sus endpoints y sus decisiones de diseño.</p>
+        </div>
+        <div class="card">
+            <h4>🤔 Pregúntate el porqué</h4>
+            <p>Las tarjetas <b>«¿Por qué…?»</b> son el corazón didáctico: cada patrón con su problema, su solución en este repo y qué pasaría sin él.</p>
+        </div>
+        <div class="card">
+            <h4>▶️ Juega</h4>
+            <p>La <b>máquina de estados del pipeline ATS</b>, el <b>gateway LLM paso a paso</b> y la <b>simulación de embeddings</b> son modelos ejecutables del sistema real.</p>
+        </div>
+    </div>
+    <div class="callout">
+        <span class="t">Convención de la guía</span>
+        Los fragmentos de código son <b>simplificaciones del código real</b> del repo (se omiten detalles que distraen del concepto). Cuando un nombre aparece en <code>CamelCase</code>, es una clase, interfaz o archivo real que puedes buscar en el código.
+    </div>
+</section>
+
+<!-- ==================== 2. VISIÓN GENERAL ==================== -->
+<section id="vision">
+    <h2>2 · Visión general: qué es un ATS</h2>
+    <p>Un <b>ATS</b> (Applicant Tracking System) es el sistema con el que una empresa gestiona el proceso de contratación: publica vacantes, recibe candidatos, los entrevista y, al final, les hace una oferta. El dominio de este proyecto sigue ese flujo completo:</p>
+    <div class="ai-flow">
+        <div class="ai-stage"><b>Vacante</b>La empresa publica un puesto (job-service)</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>Candidato</b>Aplica con su perfil (candidate-service)</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>Pipeline</b>La aplicación avanza: review → entrevistas</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>Entrevista</b>Feedback estructurado por entrevistador</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>Oferta</b>Salario, expiración, aceptar/declinar</div>
+    </div>
+    <p>La <b>IA local</b> acompaña ese flujo: redacta insights de la vacante, extrae skills del CV, re-rankea candidatos, genera preguntas de entrevista, resume feedbacks y permite búsqueda semántica — todo sin enviar un solo dato a la nube, corriendo Ollama en la máquina del desarrollador.</p>
+    <div class="callout warn">
+        <span class="t">Propósito del proyecto</span>
+        Es un <b>proyecto de aprendizaje</b>, no un producto. Cada decisión está documentada con su «por qué» en <code>docs/learn/</code> y cada sesión de trabajo dejó un worklog en <code>docs/sessions/</code>. Esta guía es la síntesis de toda esa documentación.
+    </div>
+</section>
+
+<!-- ==================== 3. ARQUITECTURA INTERACTIVA ==================== -->
+<section id="arquitectura">
+    <h2>3 · Arquitectura interactiva</h2>
+    <p>Este es el mapa completo del sistema. <b>Haz clic en cualquier nodo</b> para ver su ficha: qué hace, sus piezas clave y las decisiones que lo explican. Pasa el cursor sobre las líneas para ver qué viaja por cada conexión.</p>
+
+    <div class="diagram-wrap">
+    <svg viewBox="0 0 1000 690" role="img" aria-label="Diagrama de arquitectura del sistema">
+        <path class="link" d="M 500 78 L 115 140"><title>HTTPS + JWT Bearer (el token del usuario viaja en cada llamada)</title></path>
+        <path class="link" d="M 500 78 L 305 140" />
+        <path class="link" d="M 500 78 L 495 140" />
+        <path class="link" d="M 500 78 L 685 140" />
+        <path class="link" d="M 500 78 L 875 140" />
+        <path class="link" d="M 115 204 L 115 290" /><path class="link" d="M 305 204 L 305 290" />
+        <path class="link" d="M 495 204 L 495 290" /><path class="link" d="M 685 204 L 685 290" />
+        <path class="link" d="M 875 204 L 875 290" />
+        <path class="link" d="M 390 340 L 390 425" />
+        <path class="link" d="M 610 340 L 610 425" />
+        <path class="link" stroke-dasharray="6 4" d="M 495 204 C 495 250, 790 240, 840 280"><title>Gateway LLM: POST /api/llm/complete (propaga el JWT del usuario)</title></path>
+        <path class="link" d="M 880 344 L 700 425" />
+        <path class="link" d="M 880 344 L 880 425" />
+
+        <g class="node" data-node="frontend">
+            <rect x="390" y="22" width="220" height="56" rx="10"/>
+            <text x="500" y="46" text-anchor="middle">Frontend (React 19 + Vite)</text>
+            <text class="sub" x="500" y="64" text-anchor="middle">SPA · TanStack Query · RHF + Zod · Zustand</text>
+        </g>
+        <g class="node" data-node="auth">
+            <rect x="30" y="140" width="170" height="64" rx="10"/>
+            <text x="115" y="166" text-anchor="middle">auth-service</text>
+            <text class="sub" x="115" y="186" text-anchor="middle">:5000 · usuarios, JWT, refresh</text>
+        </g>
+        <g class="node" data-node="job">
+            <rect x="220" y="140" width="170" height="64" rx="10"/>
+            <text x="305" y="166" text-anchor="middle">job-service</text>
+            <text class="sub" x="305" y="186" text-anchor="middle">:5001 · vacantes + insights IA</text>
+        </g>
+        <g class="node" data-node="candidate">
+            <rect x="410" y="140" width="170" height="64" rx="10"/>
+            <text x="495" y="166" text-anchor="middle">candidate-service</text>
+            <text class="sub" x="495" y="186" text-anchor="middle">:5002 · candidatos, CV, pipeline</text>
+        </g>
+        <g class="node" data-node="company">
+            <rect x="600" y="140" width="170" height="64" rx="10"/>
+            <text x="685" y="166" text-anchor="middle">company-service</text>
+            <text class="sub" x="685" y="186" text-anchor="middle">:5003 · empresas + contactos</text>
+        </g>
+        <g class="node" data-node="interview">
+            <rect x="790" y="140" width="180" height="64" rx="10"/>
+            <text x="880" y="166" text-anchor="middle">interview-service</text>
+            <text class="sub" x="880" y="186" text-anchor="middle">:5004 · entrevistas + feedback</text>
+        </g>
+        <g class="node" data-node="ai">
+            <rect x="790" y="280" width="180" height="64" rx="10"/>
+            <text x="880" y="306" text-anchor="middle">ai-service (gateway)</text>
+            <text class="sub" x="880" y="326" text-anchor="middle">:5005 · LLM + embeddings pgvector</text>
+        </g>
+        <g class="node" data-node="blocks">
+            <rect x="30" y="290" width="720" height="50" rx="10"/>
+            <text x="390" y="312" text-anchor="middle">BuildingBlocks (compartido)</text>
+            <text class="sub" x="390" y="329" text-anchor="middle">logging · health · errores RFC7807 · JWT · rate limit · CORS · OpenTelemetry · IA (ILlmClient)</text>
+        </g>
+        <g class="node" data-node="postgres">
+            <rect x="290" y="425" width="200" height="60" rx="10"/>
+            <text x="390" y="451" text-anchor="middle">Postgres 17 (pgvector)</text>
+            <text class="sub" x="390" y="471" text-anchor="middle">una base de datos por servicio</text>
+        </g>
+        <g class="node" data-node="ollama">
+            <rect x="790" y="425" width="180" height="60" rx="10"/>
+            <text x="880" y="451" text-anchor="middle">Ollama (local)</text>
+            <text class="sub" x="880" y="471" text-anchor="middle">llama3.2 (chat) · nomic-embed-text</text>
+        </g>
+        <text class="link-label" x="140" y="105">HTTPS + JWT Bearer</text>
+        <text class="link-label" x="560" y="240">gateway LLM (propaga el JWT)</text>
+    </svg>
+    </div>
+
+    <div id="diagram-panel">
+        <span class="hint">👆 Haz clic en un nodo del diagrama para ver su ficha detallada.</span>
+    </div>
+</section>
+
+<!-- ==================== 4. SERVICIOS ==================== -->
+<section id="servicios">
+    <h2>4 · Los 6 microservicios, uno por uno</h2>
+    <p>Cada servicio tiene la <b>misma anatomía interna</b> (Clean Architecture en 4 capas) y el mismo <code>Program.cs</code> estándar. Lo que cambia es el dominio. Aquí va la ficha de cada uno.</p>
+
+    <div class="card">
+        <h4>🔐 auth-service <span class="badge blue">:5000</span></h4>
+        <p><b>Responsabilidad:</b> identidad. Registro, login, usuarios y credenciales. Es el <b>único</b> que emite JWT; los demás solo los validan.</p>
+        <div class="pill-row">
+            <span class="badge">User</span><span class="badge">RefreshToken</span><span class="badge">PasswordResetToken</span>
+        </div>
+        <p class="toc-note">Endpoints clave: <code>POST /register</code> · <code>POST /login</code> → <code>{accessToken, refreshToken, expiresAt, user}</code> · <code>POST /refresh</code> (rotación) · <code>POST /change-password</code> (revoca todos los refresh tokens) · <code>POST /forgot-password</code> / <code>/reset-password</code> · <code>PATCH /users/{id}/role</code> (Admin).</p>
+        <details class="why"><summary>Decisiones de auth <span class="q">— primer usuario = Admin, refresh con rotación, anti-enumeración…</span></summary>
+            <div class="body">
+                <ul>
+                    <li><b>Primer usuario registrado = Admin</b>: es una plataforma self-hosted; alguien tiene que administrarla, y que sea el primero en registrarse evita credenciales hardcodeadas.</li>
+                    <li><b>Refresh tokens con rotación</b> (7 días): cada <code>/refresh</code> emite un par nuevo y revoca el anterior. Si un token robado se <b>reutiliza</b> (ya fue rotado), todos los tokens del usuario se revocan → 401. Es la detección de robo estándar.</li>
+                    <li><b>El hash del refresh token, nunca el token</b>: en BD solo vive el SHA-256.</li>
+                    <li><b>Cambiar password cierra todas las sesiones</b>: <code>ChangePasswordHandler</code> revoca todos los refresh tokens activos en la misma transacción.</li>
+                    <li><b>Anti-enumeración</b> en recuperación: forgot/reset responden igual si el email existe o no.</li>
+                    <li><b>Claims horneados</b>: el rol viaja dentro del JWT; si un Admin te cambia el rol, tu token viejo sigue válido hasta expirar (1h) — mitigado porque cambiar password/logout/rotación renueva el contexto.</li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h4>💼 job-service <span class="badge blue">:5001</span></h4>
+        <p><b>Responsabilidad:</b> el catálogo de vacantes. Es el servicio «más simple» y por eso el primero en recibir cada experimento (paginación, AI insights).</p>
+        <div class="pill-row"><span class="badge">Job</span><span class="badge">JobInsight (caché IA)</span></div>
+        <p class="toc-note">Endpoints: <code>GET /jobs</code> (paginado, catálogo público autenticado) · CRUD · <code>POST /jobs/{id}/publish|close|archive|duplicate</code> · <code>POST /jobs/{id}/ai-insights</code> · <code>POST /jobs/{id}/extract-skills</code>.</p>
+        <details class="why"><summary>Decisiones de job-service <span class="q">— estados de vacante, insights regenerables…</span></summary>
+            <div class="body">
+                <ul>
+                    <li><b>Estados propios</b>: Draft → Published → Closed/Archived. Publicar es una transición de dominio, no un UPDATE genérico.</li>
+                    <li><b>JobInsight es caché regenerable</b>: el contenido de la IA no es fuente de verdad; si se borra, se regenera con un POST. Ese patrón se repite en TODAS las features de IA del proyecto.</li>
+                    <li>El catálogo (<code>GET /jobs</code>) es de los pocos endpoints de gestión que quedó abierto a cualquier rol: el candidato necesita navegar vacantes y aplicar.</li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h4>🧑‍💼 candidate-service <span class="badge blue">:5002</span> <span class="badge pink">el más completo</span></h4>
+        <p><b>Responsabilidad:</b> candidatos, sus CVs, el pipeline de aplicaciones, las notificaciones y el matching. Es donde vive el dominio ATS en sí.</p>
+        <div class="pill-row">
+            <span class="badge">Candidate</span><span class="badge">JobApplication</span><span class="badge">Offer</span>
+            <span class="badge">Notification</span><span class="badge">CandidateNote</span>
+        </div>
+        <p class="toc-note">Endpoints: <code>GET/POST /candidates/me</code> (perfil propio) · <code>POST /candidates/{id}/cv</code> · <code>POST /candidates/{id}/parse-cv</code> · <code>/api/applications</code> (CRUD + 5 verbos de transición + <code>/mine</code> + <code>/{id}/offer</code>, <code>/accept</code>, <code>/decline</code>) · <code>POST /matching/rerank</code> · <code>/api/notifications/mine</code>.</p>
+        <details class="why"><summary>Decisiones de candidate-service <span class="q">— el backbone del dominio ATS…</span></summary>
+            <div class="body">
+                <ul>
+                    <li><b>JobApplication es una máquina de estados</b> con invariantes en el dominio (no en el controller): no puedes saltar estados ni tocar una aplicación terminal. Ver <a href="#pipeline">el pipeline animado</a>.</li>
+                    <li><b>Offer es una entidad propia</b> (2026): cuando el estado «Offered» pidió datos propios (salario, expiración, respuesta del candidato), dejó de ser un estado y se convirtió en un hecho con su propio ciclo de vida.</li>
+                    <li><b>Propiedad por diseño</b>: los endpoints del candidato (<code>/mine</code>, <code>/me</code>, responder ofertas) resuelven <code>sub → candidato</code> internamente: el <code>candidateId</code> <b>jamás viaja por la URL</b>, así un candidato no puede ver ni tocar lo de otro.</li>
+                    <li><b>Notificaciones en la misma transacción</b>: cada transición notifica al candidato en el mismo <code>SaveChanges</code> — atómico por construcción. Un event bus quedó diferido a una v2 documentada.</li>
+                    <li><b>«Una activa por par» se valida en el handler</b>, no con índice único filtrado: EF InMemory ignoraría el filtro y rompería los tests (lección documentada).</li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h4>🏢 company-service <span class="badge blue">:5003</span></h4>
+        <p><b>Responsabilidad:</b> empresas y sus contactos. CRUD paginado + validación de TaxId única asíncrona (FluentValidation contra el repositorio).</p>
+        <div class="pill-row"><span class="badge">Company</span><span class="badge">CompanyContact</span></div>
+        <details class="why"><summary>Decisiones de company-service <span class="q">— ¿por qué validar asíncrono en un validator?</span></summary>
+            <div class="body">
+                La unicidad del TaxId se valida <b>dentro de FluentValidation</b> con una regla <code>async</code> que consulta el repositorio. Es una decisión deliberada: la validación de negocio vive junto a la de formato, y el endpoint se queda limpio. En tests se mockea el repositorio.
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h4>📅 interview-service <span class="badge blue">:5004</span></h4>
+        <p><b>Responsabilidad:</b> agendar entrevistas, registrar feedback estructurado y dos features de IA (preguntas generadas y resumen de feedback agregado).</p>
+        <div class="pill-row"><span class="badge">Interview</span><span class="badge">InterviewFeedback</span><span class="badge">InterviewQuestionSet</span><span class="badge">CandidateFeedbackSummary</span></div>
+        <details class="why"><summary>Decisiones de interview-service <span class="q">— reglas de agenda en el dominio…</span></summary>
+            <div class="body">
+                <ul>
+                    <li><b>El feedback es un value object con invariantes</b>: 4 scores 1-5 + recomendación del enum; no un texto libre.</li>
+                    <li><b>Reglas de agenda en el dominio</b>: no puedes agendar dos entrevistas al mismo recruiter solapadas (→ 409), ni duplicar candidato+vacante.</li>
+                    <li><b>FeedbackSummary agrega cross-entrevistas</b>: resume TODOS los feedbacks del candidato en una recomendación normalizada contra el enum (con fallback Neutral si la IA inventa valores).</li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h4>🤖 ai-service <span class="badge blue">:5005</span> <span class="badge green">gateway LLM</span></h4>
+        <p><b>Responsabilidad:</b> el <b>único punto de salida hacia la IA</b>. Expone <code>POST /api/llm/complete</code> (gateway de completions), <code>/api/search</code> (búsqueda semántica sobre pgvector) y <code>/api/search/index</code> (indexación push). Nació cuando el criterio documentado se cumplió: «cuando la plataforma necesite un vector store propio, el cimiento LLM se extrae a un servicio».</p>
+        <div class="pill-row"><span class="badge">DocumentEmbedding (768 dims)</span></div>
+        <details class="why"><summary>¿Por qué existe un sexto servicio solo para IA? <span class="q">— la decisión más instructiva del proyecto…</span></summary>
+            <div class="body">
+                <p>El cimiento LLM (<code>ILlmClient</code>, <code>AddPlatformAi</code>) nació en BuildingBlocks compartido: cada servicio hablaba con Ollama directo. Funcionaba, pero:</p>
+                <ul>
+                    <li>El <b>modelo</b> estaba disperso en la config de 3 servicios.</li>
+                    <li>No había un punto único para <b>logging de costos, reintentos, rate limiting y fallback</b> de proveedores.</li>
+                    <li>La <b>búsqueda semántica necesitaba pgvector</b> (extensión de Postgres) con un modelo de datos propio — eso ya no es «infra compartida», es un servicio.</li>
+                </ul>
+                <p>La extracción se hizo <b>config-driven</b> (<code>Ai:GatewayUrl</code>): con la URL puesta, los consumidores enrutan por el gateway; sin ella, siguen hablando con Ollama directo. Los 7 prompts/handlers existentes no cambiaron ni una línea — solo la línea de DI. Es el patrón <b>puerta de enrutamiento por configuración</b>, y la condición para ejecutarlo (vector store propio) estaba escrita en el roadmap antes de construirlo.</p>
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- ==================== 5. PIPELINE ATS ==================== -->
+<section id="pipeline">
+    <h2>5 · El pipeline ATS (máquina de estados animada)</h2>
+    <p><code>JobApplication</code> es una máquina de estados con invariantes en el dominio. Pulsa <b>«Siguiente transición»</b> para recorrer el flujo feliz de una aplicación real; al final podrás aceptar o declinar la oferta. Intentar saltarse estados lanza <code>InvalidOperationException</code> → HTTP 409 en la API real.</p>
+
+    <div class="sm-wrap" id="sm-states">
+        <span class="sm-state" data-st="Applied">Applied</span>
+        <span class="sm-arrow">→</span>
+        <span class="sm-state" data-st="Reviewing">Reviewing</span>
+        <span class="sm-arrow">→</span>
+        <span class="sm-state" data-st="Interviewing">Interviewing</span>
+        <span class="sm-arrow">→</span>
+        <span class="sm-state" data-st="Offered">Offered</span>
+        <span class="sm-arrow" style="margin:0 8px">⇢</span>
+        <span class="sm-state" data-st="Accepted">Oferta aceptada</span>
+        <span class="sm-state" data-st="Rejected">Rejected</span>
+        <span class="sm-state" data-st="Withdrawn">Withdrawn</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn primary" id="sm-next">Siguiente transición</button>
+        <button class="btn" id="sm-reject">Rechazar (empresa)</button>
+        <button class="btn" id="sm-withdraw">Retirarse (candidato)</button>
+        <button class="btn" id="sm-accept">Aceptar oferta</button>
+        <button class="btn" id="sm-decline">Declinar oferta</button>
+        <button class="btn" id="sm-reset">↺ Reiniciar</button>
+    </div>
+
+    <div class="sm-log" id="sm-log">// El log de transiciones aparecerá aquí…</div>
+
+    <div class="callout">
+        <span class="t">Cómo se ve en el dominio (simplificado)</span>
+<pre><code>public void Offer()
+{
+    EnsureNotTerminal();
+    ChangeFrom(ApplicationStatus.Interviewing, ApplicationStatus.Offered, "offer");
+}
+
+// Rejected y Withdrawn son terminales e inmutables:
+// EnsureNotTerminal() lanza InvalidOperationException si Status es Rejected/Withdrawn.</code></pre>
+    </div>
+    <p>Y la oferta es otra máquina en paralelo: <code>Pending → Accepted / Declined / Rescinded</code>, con invariantes propios (no responder dos veces, no responder una oferta expirada). Responder <b>no mueve</b> la aplicación: ya está en su estado final <code>Offered</code>.</p>
+</section>
+
+<!-- ==================== 6. COMUNICACIÓN ==================== -->
+<section id="comunicacion">
+    <h2>6 · Cómo se comunican los servicios</h2>
+
+    <h3>6.1 · El frontend habla con todos, directamente</h3>
+    <p>No hay BFF ni API Gateway en el código: la SPA llama a cada servicio en su puerto (en desarrollo; en Kubernetes un único Ingress enruta <code>/api/*</code> por prefijo). Esto es una <b>decisión de aprendizaje deliberada</b>: agregar un gateway/BFF añadiría una capa que ocultaría justo lo que el proyecto quiere enseñar (cómo se autentica y consume un servicio real).</p>
+
+    <h3>6.2 · Autenticación: JWT emitido por uno, validado por todos</h3>
+    <p><code>auth-service</code> firma el token (HMAC-SHA256, clave compartida por configuración). Cada servicio valida el mismo JWT con <code>AddPlatformJwtAuthentication</code> (BuildingBlocks): misma clave, mismo issuer, misma audience. El frontend renueva el access token (1h) con el refresh token (7d) mediante un interceptor <b>single-flight</b>: si varias llamadas fallan 401 a la vez, solo UNA lanza el refresh y el resta espera su resultado.</p>
+
+    <h3>6.3 · Entre servicios: casi no se hablan (y es intencional)</h3>
+    <p>La regla no escrita del proyecto: <b>los servicios no llaman a otros servicios en el request path</b>. Ejemplo real: una aplicación guarda <code>JobId</code> pero candidate-service <b>no valida que la vacante exista</b> (vive en job-service). Se documentó como <b>consistencia eventual</b>: el frontend solo ofrece vacantes reales, y si una desaparece, el dato queda huérfano pero el sistema no cae.</p>
+    <div class="callout warn">
+        <span class="t">¿Y los eventos?</span>
+        Cuando una transición necesitaba notificar (candidato avanzó de etapa), la v1 escribe la <code>Notification</code> en la <b>misma base de datos y la misma transacción</b> que el cambio de estado — atómico sin infra extra. Un outbox/broker (RabbitMQ, Kafka…) quedó explícitamente diferido a la v2: «cuando los eventos crucen procesos, esta tabla se convierte en consumer de un broker». Es la versión pragmática de <i>cross-cutting concerns</i>: el patrón correcto en el momento correcto.
+    </div>
+
+    <h3>6.4 · La excepción elegante: el gateway LLM</h3>
+    <p>La única llamada servicio-a-servicio real es la de IA: los 3 servicios consumidores → ai-service → Ollama. Ver <a href="#gateway-seq">el recorrido paso a paso</a>.</p>
+</section>
+
+<!-- ==================== 7. PATRONES ==================== -->
+<section id="patrones">
+    <h2>7 · Los patrones y el POR QUÉ</h2>
+    <p>Esta sección es el corazón de la guía. Cada tarjeta responde: ¿qué problema resuelve? ¿cómo está en ESTE repo? ¿qué pasaría sin él? Ábrelas en cualquier orden.</p>
+
+    <details class="why"><summary>¿Por qué Clean Architecture en 4 capas? <span class="q">Api / Application / Domain / Infrastructure</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> el código de negocio mezclado con HTTP y EF Core es imposible de testear y de evolucionar.</p>
+            <p><b>En este repo:</b> cada servicio es 4 proyectos. <b>Domain</b> no referencia a nada (entidades + invariantes + excepciones). <b>Application</b> referencia solo Domain + BuildingBlocks.Application (CQRS, validadores, abstracciones como <code>IFileStorage</code> e <code>ILlmClient</code>). <b>Infrastructure</b> implementa las abstracciones (EF Core, repos, clientes HTTP). <b>Api</b> es un shell delgado: endpoints → MediatR.</p>
+            <p><b>La prueba de que funciona:</b> los tests unitarios referencian <b>SOLO Application</b> — construyen los handlers a mano con repositorios mockeados, sin ASP.NET, sin EF, sin Docker.</p>
+            <pre><code>Api ──► Application ──► Domain
+ ▲                        │
+ └──── Infrastructure ◄───┘   (las dependencias apuntan hacia dentro)</code></pre>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué CQRS + MediatR + Vertical Slice? <span class="q">un archivo por caso de uso</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> un controller con 15 métodos y un servicio de 2000 líneas hace que cada cambio toque lo mismo que el anterior (conflictos, acoplamiento).</p>
+            <p><b>En este repo:</b> cada caso de uso es una carpeta con 2-4 archivos: <code>SubmitApplicationCommand</code> + <code>SubmitApplicationHandler</code> + <code>SubmitApplicationValidator</code> + endpoint. El handler es la única clase que sabe hacer ESO. Quieres entender «cómo se ofrece»? Abres <code>Features/Applications/Offer/</code> y está todo ahí.</p>
+            <pre><code>// El endpoint es deliberadamente aburrido:
+app.MapPost("/api/applications/{id:guid}/offer", Handle)
+   .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
+
+// Toda la lógica vive en el handler (Application, testeable sin HTTP).</code></pre>
+            <p><b>Cross-cutting gratis:</b> MediatR behaviors dan logging, validación (FluentValidation) y manejo de excepciones a TODOS los handlers sin que estos lo sepan.</p>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué Minimal API + interfaz <code>IEndpoint</code>? <span class="q">y no controllers MVC</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> controllers MVC arrastran convenciones ocultas (routing por atributos, model binding mágico) y separan la ruta de la lógica.</p>
+            <p><b>En este repo:</b> cada endpoint es una clase que implementa <code>IEndpoint.MapEndpoint</code> y se autodescubre por reflexión. La ruta, el nombre, los tags, el rol requerido y el handler están en el mismo archivo. No hay un solo controller en la plataforma (el último se migró en el Bloque 1).</p>
+            <pre><code>public sealed class OfferApplicationEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPost("/api/applications/{id:guid}/offer", Handle)
+           .WithName("OfferApplication")
+           .RequireAuthorization(policy => policy.RequireRole("Admin", "Recruiter"));
+}</code></pre>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué <code>DomainException(Error)</code> y no un resultado/mónada? <span class="q">el estilo de errores unificado</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> ¿cómo comunicar un error de negocio de vuelta al HTTP? Opciones clásicas: códigos mágicos, <code>Result&lt;T&gt;</code> en cada firma, o excepciones.</p>
+            <p><b>Historia real del proyecto:</b> nació con una mónada <code>Result</code>… que casi nadie usaba bien, con dos clases llamadas <code>Result</code> en namespaces distintos, y handlers que a veces devolvían error y a veces lanzaban. En la gran unificación (2026-12) se eligió <b>excepciones con un Error tipado</b>: el handler lanza <code>DomainException(new Error(code, desc, ErrorType.Conflict))</code> y UN <code>GlobalExceptionHandler</code> (RFC 7807 <code>ProblemDetails</code>) lo traduce: Validation→400, Unauthorized→401, Forbidden→403, NotFound→404, Conflict→409.</p>
+            <pre><code>if (active is not null)
+    throw new DomainException(ApplicationErrors.OfferAlreadyActive); // → HTTP 409 automático</code></pre>
+            <p><b>Ventaja decisiva:</b> el flujo feliz del handler se lee lineal; los errores de negocio gritan. La convención es fácil de cumplir y fácil de auditar.</p>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué Options pattern con validación fail-fast? <span class="q">si falta config, la app NO arranca</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> descubrir en producción (o peor, en un test) que falta <code>Jwt:Key</code> produce errores crípticos a mitad de un request.</p>
+            <p><b>En este repo:</b> <code>AddValidatedOptions&lt;T&gt;</code> registra cada opción con <code>.ValidateDataAnnotations().ValidateOnStart()</code>. La clave JWT debe tener ≥32 caracteres; el CORS debe tener ≥1 origen. Si la config es inválida, <b>el proceso muere al arrancar</b> con el campo exacto que falló.</p>
+            <pre><code>public sealed class JwtOptions
+{
+    [MinLength(32)] public string Key { get; init; } = string.Empty;
+    [Required]      public string Issuer { get; init; } = string.Empty;
+}</code></pre>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué Repository + Unit of Work si EF Core ya lo hace? <span class="q">una sola puerta de commit</span></summary>
+        <div class="body">
+            <p><b>Problema:</b> con <code>DbContext.SaveChanges()</code> esparcido por los handlers no sabes qué transacciona con qué.</p>
+            <p><b>En este repo:</b> los handlers solo usan repositorios (agregan/actualizan en el DbContext compartido) y el <b>único</b> <code>SaveChangesAsync</code> está en <code>IUnitOfWork</code> al final del handler. Resultado: la notificación + el cambio de estado + la oferta se persisten <b>juntos o nada</b>. Y los tests unitarios mockean <code>IUnitOfWork</code> para afirmar exactamente cuándo se commitea.</p>
+            <pre><code>await _offers.AddAsync(offer, ct);
+await _applications.UpdateAsync(application, ct);
+await NotifyCandidateAsync(application, ct);   // agrega Notification al mismo contexto
+await _unitOfWork.SaveChangesAsync(ct);        // UN solo commit</code></pre>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué DTO/Response por contrato y entidades privadas? <span class="q">setter privados en el dominio</span></summary>
+        <div class="body">
+            <p>Las entidades del dominio tienen setters <b>privados</b> y se modifican solo mediante métodos que validan invariantes (<code>application.Offer()</code>, <code>offer.Accept(now)</code>). La API nunca expone la entidad: hay un <code>ApplicationResponse</code> plano. Así el dominio no puede corromperse desde fuera y el contrato HTTP evoluciona independientemente del modelo.</p>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué el frontend agrega en el cliente (Dashboard)? <span class="q">sin backend propio</span></summary>
+        <div class="body">
+            <p>El Dashboard no tiene servicio: TanStack Query pide en paralelo a varios APIs y agrega. Es una decisión didáctica explícita (probar React Query) y suficiente para el tamaño del proyecto; un BFF sería el siguiente paso si la agregación se volviera chatty o necesitara lógica compartida server-side.</p>
+        </div>
+    </details>
+
+    <details class="why"><summary>¿Por qué PostgreSQL con una base por servicio? <span class="q">y pgvector en el sexto</span></summary>
+        <div class="body">
+            <p>Cada servicio es dueño de SU esquema (database-per-service): los equipos pueden evolucionar sin bloquear a otros, y un desastre en uno no toca el resto. El costo (no hay JOINs entre servicios) es justo lo que el proyecto explora: <code>JobId</code> sin validación, notificaciones locales, etc. La imagen es <code>pgvector/pgvector:pg17</code> para que la misma instancia sirva datos vectoriales de ai-service.</p>
+        </div>
+    </details>
+</section>
+
+<!-- ==================== 8. SEGURIDAD ==================== -->
+<section id="seguridad">
+    <h2>8 · Seguridad y roles</h2>
+
+    <h3>8.1 · El modelo de autorización</h3>
+    <p>Tres roles: <span class="badge green">Admin</span> <span class="badge blue">Recruiter</span> <span class="badge">Candidate</span>. El primer usuario registrado es Admin (plataforma self-hosted); los demás nacen Candidate y un Admin los promueve. Hay <b>dos capas de autorización</b>:</p>
+    <table>
+        <tr><th>Capa</th><th>Mecanismo</th><th>Ejemplos</th></tr>
+        <tr><td><b>Rol explícito</b></td><td><code>.RequireRole("Admin","Recruiter")</code> en el endpoint</td><td>Toda la gestión: CRUD de vacantes/empresas/entrevistas, transiciones del pipeline, matching, directorio de usuarios, búsqueda semántica</td></tr>
+        <tr><td><b>Propiedad (self-scoped)</b></td><td>resolución <code>sub → candidato</code> en el handler</td><td><code>GET /applications/mine</code>, <code>/candidates/me</code>, responder ofertas, retirarse, notificaciones</td></tr>
+    </table>
+
+    <h3>8.2 · La auditoría de 72 endpoints</h3>
+    <p>Históricamente <b>todos</b> los endpoints tenían un genérico <code>RequireAuthorization()</code> (cualquier usuario autenticado). Una auditoría sistemática (2026-12) clasificó cada uno de los 72:</p>
+    <ul>
+        <li>~56 de gestión pasaron a rol explícito.</li>
+        <li>17 quedaron genéricos <b>con razón documentada</b>: el catálogo de vacantes (el candidato navega y aplica), el gateway LLM (cualquier usuario autenticado consume IA) y los self-scoped.</li>
+        <li>La auditoría <b>encontró 2 brechas reales</b>: un Candidate podía aplicar o retirarse usando el <code>candidateId</code>/aplicación de OTRO. Se cerraron con el patrón <code>UserId + IsManager</code> en el comando (403 si no es tuyo).</li>
+    </ul>
+    <div class="callout danger">
+        <span class="t">La lección</span>
+        <code>RequireAuthorization()</code> autentica; <b>no autoriza</b>. Si el endpoint recibe un id de recurso, la pregunta «¿es de quien llama?» tiene que tener respuesta en código, no en la convención.
+    </div>
+
+    <h3>8.3 · Hardening transversal (BuildingBlocks)</h3>
+    <div class="grid-2">
+        <div class="card"><h4>Security headers</h4><p><code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, CSP, <code>Referrer-Policy</code> en un middleware global. HSTS vive en el ingress (con TLS), no en la app.</p></div>
+        <div class="card"><h4>Rate limiting</h4><p>Fixed window (100 req/60s por IP) con <code>AddRateLimiter</code> → 429. Configurable por <code>RateLimit:*</code>.</p></div>
+        <div class="card"><h4>Anti-enumeración</h4><p>forgot/reset password responden idéntico si el email existe o no; el token de reset es de un solo uso y expira en 1h.</p></div>
+        <div class="card"><h4>JWT propagation</h4><p>El <code>AiServiceLlmClient</code> copia el <code>Authorization</code> del <code>HttpContext</code> hacia el gateway: la llamada servicio-a-servicio hereda la identidad (y sus roles) del usuario original.</p></div>
+    </div>
+</section>
+
+<!-- ==================== 9. IA ==================== -->
+<section id="ia">
+    <h2>9 · La IA en el proyecto</h2>
+
+    <h3>9.1 · El principio rector: la IA es un puerto, no una dependencia</h3>
+    <p>Toda la lógica de negocio habla con <code>ILlmClient</code>, una interfaz de 1 método:</p>
+    <pre><code>Task&lt;string&gt; CompleteAsync(
+    string systemPrompt,
+    string userPrompt,
+    AiTask task = AiTask.General,
+    CancellationToken cancellationToken = default);</code></pre>
+    <div class="grid-3">
+        <div class="card"><h4>En producción</h4><p><code>OllamaLlmClient</code> (directo) o <code>AiServiceLlmClient</code> (vía gateway), elegidos por config (<code>Ai:GatewayUrl</code>).</p></div>
+        <div class="card"><h4>En tests</h4><p>Un <code>FakeLlmClient</code> que devuelve JSON fijo: <b>ningún test depende de un LLM vivo</b>. Los tests con Ollama real son opt-in (<code>OLLAMA_TESTS=1</code>).</p></div>
+        <div class="card"><h4>Sin Ollama instalado</h4><p><code>Ai:Enabled=false</code> por defecto: el sistema es 100% funcional sin IA; los endpoints devuelven 409 explicando cómo activarla.</p></div>
+    </div>
+    <div class="callout ok">
+        <span class="t">Por qué esto importa</span>
+        Cambiar Ollama por OpenAI/Anthropic sería <b>una implementación nueva de la interfaz</b> y una línea de DI — ninguno de los 7 handlers de IA cambiaría. Es el patrón <i>ports &amp; adapters</i> aplicado a la IA, y es la razón por la que el proyecto pudo probar features de IA desde el día 1 sin gastar un céntimo en APIs.
+    </div>
+
+    <h3>9.2 · Cómo se «obliga» a un modelo local a responder JSON</h3>
+    <p>Ollama acepta <code>format: "json"</code> en <code>/api/chat</code>, que fuerza salida JSON estricta. Los prompts piden un <b>schema explícito</b> y los handlers deserializan + <b>sanitizan</b> (topes de arrays, dedupe, normalización contra enums con fallback). Con modelos pequeños locales la sanitización defensiva no es opcional: a veces el modelo duplica claves o inventa valores.</p>
+
+    <h3>9.3 · La IA nunca es fuente de verdad</h3>
+    <p>Todo lo que genera la IA es <b>caché regenerable</b>: <code>JobInsight</code>, <code>InterviewQuestionSet</code>, <code>CandidateFeedbackSummary</code>… Si el resultado se borra o el modelo mejora, se regenera con un POST. Los datos del usuario (nombre, email del CV) se <b>preservan</b> al aplicar sugerencias de IA — el parsing sugiere, el humano (o reglas) decide.</p>
+</section>
+
+<!-- ==================== 10. IA FEATURES ==================== -->
+<section id="ia-features">
+    <h2>10 · Las 7 features de IA (línea de evolución)</h2>
+    <p>Construidas por etapas verificadas en vivo con Ollama real. Cada una es un caso de estudio del pipeline: <b>prompt → ILlmClient → JSON → sanitizar → persistir como caché → mostrar</b>.</p>
+
+    <div class="card">
+        <h4>E1 · AI Insights de vacante <span class="badge green">job-service</span></h4>
+        <p>De la descripción de la vacante genera: resumen, seniority, 5 skills clave, 3 retos y sugerencia de preguntas de screening. <code>POST /jobs/{id}/ai-insights</code> genera y cachea; <code>GET</code> lo sirve. <i>Lección: el primer prompt necesitó iteración para que el modelo respetara el schema.</i></p>
+    </div>
+    <div class="card">
+        <h4>E2 · Skills estructuradas <span class="badge green">job + candidate</span></h4>
+        <p>Extracción de skills (tope 20, dedupe) sobre vacantes y candidatos, que alimentó el <b>matching v2</b>: 6 dimensiones explicables (ubicación 25 / experiencia 25 / salario 20 / pipeline 15 / skills-Jaccard 20) sumando 100. El scoring corre en el cliente y es 100% explicable.</p>
+    </div>
+    <div class="card">
+        <h4>E3 · CV upload + parsing <span class="badge green">candidate-service</span></h4>
+        <p><code>IFileStorage</code> (disco local o S3 por config) guarda el PDF/DOCX; el texto se extrae con PdfPig/DOCX nativo y se pide a la IA un perfil estructurado (headline, summary, experiencia, skills) <b>preservando nombre y email</b> del candidato. <i>Lección: la abstracción de storage existió «en frío» hasta que esta feature la necesitó — el valor de las abstracciones desocupadas.</i></p>
+    </div>
+    <div class="card">
+        <h4>E4 · Re-ranking de matching <span class="badge green">candidate-service</span></h4>
+        <p>El matching determinístico ordena candidatos; luego <code>POST /matching/rerank</code> pide a la IA un re-orden con JUSTIFICACIÓN por candidato. La UI muestra delta ↑↓ contra el baseline. <i>Lección: medir la IA contra un baseline determinístico evita «magia» injustificable.</i></p>
+    </div>
+    <div class="card">
+        <h4>E5 · Búsqueda semántica + ai-service <span class="badge green">ai-service</span></h4>
+        <p>El trigger documentado: necesitar un <b>vector store</b> (pgvector). <code>nomic-embed-text</code> genera vectores de 768 dimensiones; se indexan documentos con <code>POST /api/search/index</code> y se busca por similitud de coseno (<code>&lt;=&gt;</code> de pgvector). Ver <a href="#embeddings">la simulación</a>.</p>
+    </div>
+    <div class="card">
+        <h4>E5+ · Preguntas de entrevista y resumen de feedback <span class="badge green">interview-service</span></h4>
+        <p>Generador de sets de preguntas por categoría/dificultad (cache regenerable) y <code>CandidateFeedbackSummary</code>: agrega TODOS los feedbacks del candidato en una recomendación con semáforo de 5 niveles. La recomendación se normaliza contra el enum con fallback Neutral.</p>
+    </div>
+    <div class="card">
+        <h4>🧭 Consolidación: el gateway LLM <span class="badge purple">2026-11/12</span></h4>
+        <p>Criterio del roadmap cumplido: con vector store propio, el cimiento LLM se extrajo a <b>ai-service</b> como gateway único. Los 7 handlers no cambiaron; la config decide la ruta. Sobre el gateway se construyó el <b>routing de modelos por tarea</b> (<code>Ai:Models:{Tarea}</code> → modelo, fallback al default) y el contador de costos <code>llm.completions{task, model}</code> en Prometheus.</p>
+    </div>
+</section>
+
+<!-- ==================== 11. EMBEDDINGS ==================== -->
+<section id="embeddings">
+    <h2>11 · Embeddings y pgvector, visualizado</h2>
+    <p>Un <b>embedding</b> convierte texto en un vector de números tal que textos parecidos quedan cerca en el espacio. La similitud se mide con el <b>coseno del ángulo</b> entre vectores (1 = idénticos, 0 = ortogonales/sin relación). En pgvector la consulta es SQL: <code>ORDER BY embedding &lt;=&gt; @query LIMIT 5</code> (<code>&lt;=&gt;</code> es «distancia coseno»; menor = más parecido).</p>
+    <p>En la simulación, el <b style="color:var(--accent)">vector azul</b> es la consulta («desarrollador backend con experiencia en microservicios»). Gira lentamente; la barra muestra la similitud con el documento <b style="color:var(--orange)">naranja</b>. La búsqueda real hace esto en 768 dimensiones contra todos los documentos indexados.</p>
+    <canvas class="embed-canvas" id="embed-canvas" width="900" height="320"></canvas>
+    <div class="controls"><button class="btn" id="embed-toggle">⏸ Pausar</button></div>
+    <pre><code>// El SQL real de la búsqueda semántica (simplificado):
+SELECT id, source_id, 1 - (embedding &lt;=&gt; @queryEmbedding) AS score
+FROM "DocumentEmbeddings"
+WHERE source_type = 'Candidate'
+ORDER BY embedding &lt;=&gt; @queryEmbedding
+LIMIT @limit;</code></pre>
+    <div class="callout">
+        <span class="t">¿Por qué no el modelo de chat?</span>
+        Los modelos de chat (llama3.2) no generan embeddings en este setup: se usa el modelo dedicado <code>nomic-embed-text</code> (768 dimensiones). Elegir el modelo correcto por tarea es tan importante como el prompt — y el routing por tarea del gateway lo hace configurable.
+    </div>
+</section>
+
+<!-- ==================== 12. GATEWAY SECUENCIA ==================== -->
+<section id="gateway-seq">
+    <h2>12 · El gateway LLM paso a paso</h2>
+    <p>El único camino servicio-a-servicio del sistema, recorrido con la feature real de «extraer skills del CV». Pulsa <b>«Avanzar»</b> y sigue la petición desde el navegador hasta Ollama y de vuelta.</p>
+
+    <div class="controls">
+        <button class="btn primary" id="seq-next">Avanzar ▶</button>
+        <button class="btn" id="seq-reset">↺ Reiniciar</button>
+        <span class="badge" id="seq-counter">paso 0 / 8</span>
+    </div>
+    <div id="seq-steps">
+        <div class="seq-step"><b>1 · Usuario</b> — Un recruiter pulsa «Extraer skills con IA» en la ficha de un candidato.</div>
+        <div class="seq-step"><b>2 · Frontend → candidate-service</b> — <code>POST /api/candidates/{id}/extract-skills</code> con el JWT del usuario en <code>Authorization</code>.</div>
+        <div class="seq-step"><b>3 · Handler</b> — Construye el prompt (texto del CV + schema de skills) y llama <code>ILlmClient.CompleteAsync(sys, user, task: SkillsExtraction)</code>. <b>No sabe ni le importa</b> qué implementación está detrás.</div>
+        <div class="seq-step"><b>4 · AiServiceLlmClient</b> — Como <code>Ai:GatewayUrl</code> tiene valor, hace <code>POST {gateway}/api/llm/complete</code> y <b>propaga el JWT</b> desde el HttpContext: el gateway ve al usuario original.</div>
+        <div class="seq-step"><b>5 · ai-service (gateway)</b> — Valida el JWT, parsea la tarea (<code>SkillsExtraction</code>) y resuelve el modelo con <code>Ai:Models</code> (fallback al modelo por defecto). Cuenta <code>llm.completions{task, model}</code>.</div>
+        <div class="seq-step"><b>6 · OllamaLlmClient → Ollama</b> — <code>POST /api/chat</code> con <code>format:"json"</code> al modelo resuelto (llama3.2 local, ~5-40s según la tarea).</div>
+        <div class="seq-step"><b>7 · De vuelta</b> — La respuesta JSON asciende la cadena; el handler la deserializa, <b>sanitiza</b> (tope 20 skills, dedupe, trim) y persiste en el candidato.</div>
+        <div class="seq-step"><b>8 · Respuesta</b> — 200 con las skills nuevas; React Query invalida el caché y la UI se actualiza. Si <code>Ai:Enabled=false</code>, el paso 5 devuelve 409 y el frontend muestra «Activa Ollama».</div>
+    </div>
+
+    <div class="callout ok">
+        <span class="t">El truco de diseño en un párrafo</span>
+        El paso 4 solo existe si la config lo dice (<code>Ai:GatewayUrl</code>). Sin gateway, el paso 3 habla con Ollama directo. Los handlers (paso 3) no cambiaron cuando se añadió el gateway — cambió <b>una línea de registro DI</b>. Esa es la diferencia entre una abstracción bien puesta y un if esparcido por el código.
+    </div>
+</section>
+
+<!-- ==================== 13. FRONTEND ==================== -->
+<section id="frontend">
+    <h2>13 · Frontend React</h2>
+    <p>SPA con <b>React 19 + Vite + TypeScript</b>, organizada por features (13): auth, jobs, candidates, companies, interviews, applications, matching, search, users, settings, notifications, dashboard, ui.</p>
+    <div class="grid-2">
+        <div class="card"><h4>TanStack Query</h4><p>Server state: caché, invalidación y refetch automáticos. Ej: al mover una aplicación de etapa, <code>invalidateQueries(applications)</code> refresca todas las vistas que la usan. La campana de notificaciones hace polling cada 30s (<code>refetchInterval</code>).</p></div>
+        <div class="card"><h4>Zustand</h4><p>Client state mínimo: la sesión (<code>accessToken</code>, <code>refreshToken</code>, <code>user</code>). Persistida en localStorage; el logout revoca el refresh en el backend (fire-and-forget) y limpia el store.</p></div>
+        <div class="card"><h4>RHF + Zod</h4><p>Cada formulario valida en el cliente con el MISMO criterio que FluentValidation en el servidor (min 8 en password, moneda 3 letras…). El schema es la fuente de verdad del contrato.</p></div>
+        <div class="card"><h4>createApiClient</h4><p>UN cliente Axios con interceptor <b>401 → refresh → retry single-flight</b>: si N llamadas fallan a la vez, una sola renueva el token y las demás esperan.</p></div>
+    </div>
+    <h3>Code-splitting (antes / después)</h3>
+    <p>El bundle único de <b>1.37 MB</b> se partió con <code>React.lazy</code> por ruta + <code>manualChunks</code> para el vendor de React: el entry quedó en <b>102 kB</b> (+229 kB de vendor cacheable) y cada página carga bajo demanda — la más pesada (Dashboard con Recharts, 399 kB) solo baja si entras ahí.</p>
+</section>
+
+<!-- ==================== 14. INFRA ==================== -->
+<section id="infra">
+    <h2>14 · BuildingBlocks e infraestructura</h2>
+    <h3>14.1 · BuildingBlocks: el «sistema operativo» de los servicios</h3>
+    <p>Tres paquetes compartidos que los 6 servicios usan idénticos (un cambio de política = un archivo, no seis):</p>
+    <table>
+        <tr><th>Proyecto</th><th>Contenido</th></tr>
+        <tr><td><b>BuildingBlocks.Application</b></td><td>Comportamientos MediatR (logging, validación, excepciones), <code>DomainException/Error</code>, envelope HTTP, abstracciones (<code>ILlmClient</code>, <code>IEmbeddingClient</code>, <code>IFileStorage</code>, repositorios base), <code>BusinessMetrics</code></td></tr>
+        <tr><td><b>BuildingBlocks.Infrastructure</b></td><td><code>AddPlatformInfrastructure</code>: Serilog + CorrelationId, health checks, Options fail-fast, JWT auth, CORS, rate limit, compresión, security headers, Swagger, <b>OpenTelemetry</b>, clientes (Ollama, gateway AI, storage local/S3)</td></tr>
+        <tr><td><b>BuildingBlocks.Domain</b></td><td>Vacío a propósito: recordatorio de que no hay código de dominio compartido entre servicios (cada dominio es propio).</td></tr>
+    </table>
+
+    <h3 id="observabilidad">14.2 · Observabilidad: OpenTelemetry + Prometheus</h3>
+    <p><code>AddPlatformObservability(serviceName)</code> lo heredan los 6 servicios sin tocar su Program.cs:</p>
+    <ul>
+        <li><b>Métricas</b> ASP.NET Core + HttpClient + runtime en <code>/metrics</code> (anónimo por diseño: el scraper no lleva JWT; en producción se restringe por red). En <code>/metrics</code> también viven las de negocio: <code>applications_transitions_total{to_status}</code>, <code>llm_completions_total{task, model}</code>…</li>
+        <li><b>Trazas</b> ASP.NET Core + HttpClient exportadas por OTLP <b>solo si</b> <code>Observability:OtlpEndpoint</code> está configurado — sin collector, cero costo de red.</li>
+        <li><b>Logs</b> Serilog estructurados con <code>CorrelationId</code> en cada línea de un request (el middleware debe envolver a <code>UseSerilogRequestLogging</code>, no al revés).</li>
+        <li><b>Health checks</b>: <code>/health/live</code> (proceso vivo), <code>/health/ready</code> (conectividad real a Postgres) — los readiness probes de Kubernetes usan el ready.</li>
+    </ul>
+
+    <h3>14.3 · Docker y Kubernetes</h3>
+    <div class="grid-2">
+        <div class="card"><h4>Docker Compose (dev)</h4><p>Un comando levanta todo: Postgres (imagen pgvector), pgadmin, los 6 servicios y el frontend. Las migraciones corren solas en Development. <code>.env.example</code> versionado; el <code>.env</code> real nunca.</p></div>
+        <div class="card"><h4>Kubernetes (Kustomize)</h4><p>Base + overlays staging/prod. Migraciones como Job (EF migrations bundle dentro de cada imagen), readiness que espera al esquema, Ingress nginx con TLS+HSTS, <b>Component Kustomize</b> para el env compartido (una vez, no seis) y Job de seed a demanda.</p></div>
+    </div>
+</section>
+
+<!-- ==================== 15. CI/CD ==================== -->
+<section id="cicd">
+    <h2>15 · CI/CD y pipelines</h2>
+    <p>Tres workflows, todos con triggers corregidos a la rama real (<code>master</code>):</p>
+    <div class="ai-flow">
+        <div class="ai-stage"><b>ci.yml — cada PR/push</b>Path filtering por job: solo valida lo que cambió. Backend: build + 327 tests + <b>gate de cobertura</b> (50%). Frontend: lint + <b>format</b> + tests + build. Docker: build de las 8 imágenes (sin push).</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>cd.yml — push a master</b>Publica las 8 imágenes a GHCR con tags <code>&lt;sha&gt;</code> + <code>latest</code> (despliegue reproducible / rollback = redeploy del SHA). Solo corre si cambió lo que construye las imágenes.</div>
+        <div class="ai-arrow">→</div>
+        <div class="ai-stage"><b>deploy.yml — push/tag/manual</b>Render <code>kubectl kustomize</code> sustituyendo el tag SHA, reset de los Jobs de migración, rollout status. Staging en cada push; <b>production solo con tag v* + approval</b>.</div>
+    </div>
+    <div class="callout warn">
+        <span class="t">Lección de CI real</span>
+        Durante semanas los workflows existieron sin correr nunca (triggers apuntaban a <code>main</code>; la rama real es <code>master</code>). Al correr por primera vez descubrieron DOS bugs latentes: un <code>.editorconfig</code> con <code>end_of_line = crlf</code> que hacía pasar Prettier solo en Windows, y un <code>setup-dotnet cache:true</code> sin lock file. <b>Un pipeline que nunca corre está roto sin saberlo.</b>
+    </div>
+</section>
+
+<!-- ==================== 16. TESTING ==================== -->
+<section id="testing">
+    <h2>16 · Estrategia de testing</h2>
+    <p><b>327 tests backend</b> (unitarios + integración) + <b>40 frontend</b>, gate de cobertura al 50% en CI (cobertura real ~58%).</p>
+    <div class="grid-3">
+        <div class="card"><h4>Unitarios (xUnit + Moq)</h4><p>Referencian SOLO Application: handlers construidos a mano con repositorios mockeados. Dominio puro (máquina de estados, invariantes de Offer) sin mocks de ningún tipo.</p></div>
+        <div class="card"><h4>Integración (WebApplicationFactory)</h4><p>El servicio REAL sobre TestServer con EF InMemory: HTTP de punta a punta, pipeline de middlewares, behaviors, JWT y <code>GlobalExceptionHandler</code> incluidos. Sin Docker.</p></div>
+        <div class="card"><h4>Frontend (vitest + Testing Library)</h4><p>De lógica pura (interceptores, mappers, query keys) a componentes (DataTable con estados, ProtectedRoute con guards).</p></div>
+    </div>
+    <h3>Los trucos que los tests enseñaron</h3>
+    <details class="why"><summary>Reemplazar el DbContext en WebApplicationFactory exige quitar TRES cosas <span class="q">o EF lanza InvalidOperationException → 409 disfrazado</span></summary>
+        <div class="body">Al sustituir Npgsql por InMemory hay que remover: <code>DbContextOptions&lt;T&gt;</code>, la <b>configuración interna del provider</b> (<code>IDbContextOptionsConfiguration&lt;T&gt;</code>, se localiza por el nombre genérico) y el DbContext. Si quedan dos providers, EF falla con un error que el exception handler traduce a 409 — muy confuso de diagnosticar.</div>
+    </details>
+    <details class="why"><summary>EF InMemory no soporta ni <code>Vector</code> ni <code>ExecuteUpdateAsync</code> <span class="q">→ 409 disfrazado otra vez</span></summary>
+        <div class="body">Las features pgvector se testean con el repositorio mockeado, y los marcadores en lote se hicieron provider-agnósticos. <code>InMemoryDatabaseRoot</code> se eliminó en EF Core 10: el aislamiento entre fábricas se logra con nombre único de base por fábrica.</div>
+    </details>
+    <details class="why"><summary>Los tests de métricas usan MeterListener <span class="q">→ assert de incrementos reales</span></summary>
+        <div class="body">No basta con «el servicio resuelve»: <code>BusinessMetricsTests</code> observa el Meter <code>AIRecruitment.Business</code> con un <code>MeterListener</code> y afirma los valores y tags de los contadores — el equivalente a mockear el reloj en tests de tiempo.</div>
+    </details>
+    <details class="why"><summary>Los tests IA nunca llaman un LLM real <span class="q">→ fakes con JSON fijo; Ollama es opt-in</span></summary>
+        <div class="body">Cada servicio tiene su <code>FakeLlmClient</code>. Los tests end-to-end contra Ollama real (<code>OLLAMA_TESTS=1</code>) existen para verificar prompts, pero nunca bloquean el pipeline.</div>
+    </details>
+</section>
+
+<!-- ==================== 17. HISTORIA ==================== -->
+<section id="historia">
+    <h2>17 · Línea temporal del proyecto</h2>
+    <p>Cada hito es un <code>&lt;details&gt;</code>: ábrelo para ver qué se hizo y la lección que dejó. Es la historia real, de los worklogs.</p>
+
+    <div class="tl">
+        <div class="tl-item"><span class="date">2026-11-02 · Bloque 1</span>
+            <details><summary>Limpieza del proyecto y último controller eliminado</summary>
+                <div class="body">Se retiraron proyectos <code>.Shared</code> sin uso, stubs y archivos huérfanos, y el último controller MVC migró a Minimal API + <code>IEndpoint</code>. <b>Lección:</b> «nada se borra sin evidencia» — grep de referencias, revisión de DI, compilar todo, recién ahí borrar.</div>
+            </details>
+        </div>
+        <div class="tl-item"><span class="date">2026-11-06 · CI/CD y K8s</span>
+            <details><summary>Pipelines, manifiestos Kubernetes y primeros tests</summary>
+                <div class="body">Fases 0-3: CI con path filtering, CD de imágenes a GHCR, manifiestos Kustomize con migraciones como Job, deploy a staging/prod. En paralelo nació la pirámide de tests (piloto → 5 servicios → integración). <b>Lección:</b> el patrón se documenta una vez y se replica.</div>
+            </details>
+        </div>
+        <div class="tl-item green"><span class="date">2026-11-06 · Dominio</span>
+            <details><summary>Roles, matching determinístico, seed de demo</summary>
+                <div class="body">Primer usuario = Admin, UI de gestión de roles, matching explicable (6 dimensiones/100) agregado en cliente, y un seed que puebla TODO a través de las APIs reales. <b>Lección:</b> un scoring que no puedes explicar no sirve para un ATS.</div>
+            </details>
+        </div>
+        <div class="tl-item green"><span class="date">2026-11-19 · El dominio ATS</span>
+            <details><summary>Applications, pipeline y cierre de brechas de privacidad</summary>
+                <div class="body"><code>JobApplication</code> con máquina de estados, endpoints de transición, «Mis aplicaciones» con vínculo usuario↔candidato. Se cerraron dos brechas de privacidad reales (listados sin rol, edición ajena). <b>Lección:</b> la autorización se audita, no se asume.</div>
+            </details>
+        </div>
+        <div class="tl-item purple"><span class="date">2026-11-23/24 · IA E1-E4</span>
+            <details><summary>Insights, skills, CV parsing y re-ranking — en vivo con Ollama</summary>
+                <div class="body">El cimiento <code>ILlmClient</code> + las primeras 4 features de IA, cada una verificada contra Ollama real (llama3.2, 5-40s por llamada). <b>Lección:</b> <code>format:"json"</code> + sanitización defensiva hacen usable un modelo pequeño local.</div>
+            </details>
+        </div>
+        <div class="tl-item purple"><span class="date">2026-11-27 · IA E5</span>
+            <details><summary>ai-service nace: pgvector y búsqueda semántica</summary>
+                <div class="body">El criterio documentado se cumplió: necesitar un vector store propio extrajo el cimiento LLM al sexto servicio. Embeddings con nomic-embed-text (768d), búsqueda por coseno. <b>Lección:</b> escribir el criterio de extracción ANTES de necesitarlo convierte una decisión difícil en una obvia.</div>
+            </details>
+        </div>
+        <div class="tl-item purple"><span class="date">2026-11-30 · Consolidación</span>
+            <details><summary>El gateway LLM</summary>
+                <div class="body"><code>POST /api/llm/complete</code> + <code>AiServiceLlmClient</code> config-driven con propagación del JWT. Los 7 handlers de IA intactos. <b>Lección:</b> el routing por configuración (GatewayUrl presente/absente) cambió la topología sin tocar la lógica.</div>
+            </details>
+        </div>
+        <div class="tl-item orange"><span class="date">2026-12-01 · Auth completo + calidad</span>
+            <details><summary>Errores unificados, refresh tokens, recuperación, cobertura</summary>
+                <div class="body"><code>DomainException(Error)</code> en toda la plataforma (adiós mónada Result), refresh tokens con rotación y detección de reuso, recuperación de password, Testing Library y coverlet con gate de 50%. <b>Lección:</b> unificar el estilo de errores hizo la auditoría posterior posible.</div>
+            </details>
+        </div>
+        <div class="tl-item orange"><span class="date">2026-12-01 · Infra</span>
+            <details><summary>OpenTelemetry, S3 y deuda de manifiestos</summary>
+                <div class="body"><code>/metrics</code> en los 6 servicios (métricas + trazas OTLP opt-in), provider S3 para CVs, Component Kustomize, TLS+HSTS, Job de seed. Verificado live con curl. <b>Lección:</b> el pull (Prometheus scrapea) hace trivial probar métricas localmente.</div>
+            </details>
+        </div>
+        <div class="tl-item orange"><span class="date">2026-12-01 · CI real</span>
+            <details><summary>«0 workflow runs» y los dos bugs latentes</summary>
+                <div class="body">Los triggers apuntaban a <code>main</code> pero la rama es <code>master</code>. Al correr por primera vez: <code>.editorconfig</code> con crlf rompió Prettier en CI, y <code>setup-dotnet cache:true</code> sin lock file rompió el backend. <b>Lección:</b> un pipeline que nunca corre está roto sin saberlo.</div>
+            </details>
+        </div>
+        <div class="tl-item pink"><span class="date">2026-12-07 · Últimos toques</span>
+            <details><summary>Offers, routing de modelos, métricas de negocio, auditoría</summary>
+                <div class="body">La oferta persiste (salario/expiración/respuesta), routing <code>Ai:Models</code>, contadores de dominio en Prometheus, auditoría de los 72 endpoints genéricos (rol explícito + propiedad; 2 brechas cerradas). <b>Lección:</b> los «últimos toques» son decisiones que se aplazaban con un «ya se hará».</div>
+            </details>
+        </div>
+        <div class="tl-item pink"><span class="date">2026-12-07 · Broche de oro</span>
+            <details><summary>Sesiones cerradas, bundle partido, LICENSE</summary>
+                <div class="body">Refresh tokens invalidados al cambiar password, deuda frontend vaciada, bundle de 1.37 MB → 102 kB, LICENSE MIT. <b>Pendiente solo:</b> el smoke test end-to-end con Docker y el tag v1.0 (que dispara el deploy a producción).</div>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 18. GLOSARIO ==================== -->
+<section id="glosario">
+    <h2>18 · Glosario</h2>
+    <table>
+        <tr><th>Término</th><th>Qué es en este proyecto</th></tr>
+        <tr><td><b>ATS</b></td><td>Applicant Tracking System: el dominio del negocio (vacantes → aplicaciones → entrevistas → ofertas).</td></tr>
+        <tr><td><b>Minimal API</b></td><td>Endpoints HTTP definidos con <code>app.MapGet/MapPost</code> en .NET, sin controllers.</td></tr>
+        <tr><td><b>CQRS / MediatR</b></td><td>Separar comandos (escrituras) de queries (lecturas); MediatR los enruta a handlers por tipo.</td></tr>
+        <tr><td><b>Vertical Slice</b></td><td>Organizar el código por caso de uso (carpeta por feature) en vez de por capa técnica.</td></tr>
+        <tr><td><b>Handler</b></td><td>La clase que ejecuta UN caso de uso (recibe un Command/Query, devuelve una Response).</td></tr>
+        <tr><td><b>DomainException</b></td><td>Excepción con un <code>Error</code> tipado (code + descripción + ErrorType) que el GlobalExceptionHandler traduce a HTTP.</td></tr>
+        <tr><td><b>Unit of Work</b></td><td>El único punto de commit: <code>IUnitOfWork.SaveChangesAsync</code> al final del handler.</td></tr>
+        <tr><td><b>Options pattern</b></td><td>Config fuertemente tipada (<code>IOptions&lt;T&gt;</code>) validada al arrancar (fail-fast).</td></tr>
+        <tr><td><b>JWT</b></td><td>Token firmado que identifica al usuario; access (1h) + refresh opaco (7d, rotativo).</td></tr>
+        <tr><td><b>Refresh token</b></td><td>Token largo para renovar el access sin re-login; se guarda como SHA-256 y rota en cada uso.</td></tr>
+        <tr><td><b>Claim</b></td><td>Dato dentro del JWT (sub, role). «Horneado»: fijo hasta que expira el token.</td></tr>
+        <tr><td><b>BuildingBlocks</b></td><td>Paquetes compartidos con la infraestructura transversal de los 6 servicios.</td></tr>
+        <tr><td><b>Gateway LLM</b></td><td>ai-service: único punto de salida a la IA; propaga el JWT y enruta por tarea.</td></tr>
+        <tr><td><b>Embedding</b></td><td>Vector numérico de un texto (768 dims con nomic-embed-text); textos parecidos quedan cerca.</td></tr>
+        <tr><td><b>pgvector</b></td><td>Extensión de Postgres para vectores; operador <code>&lt;=&gt;</code> = distancia coseno.</td></tr>
+        <tr><td><b>Ollama</b></td><td>Servidor de LLMs locales: corre llama3.2 (chat) y nomic-embed-text (embeddings) en tu máquina.</td></tr>
+        <tr><td><b>Sanitización</b></td><td>Validar/normalizar lo que devuelve la IA (topes, dedupe, enums con fallback) antes de persistir.</td></tr>
+        <tr><td><b>WebApplicationFactory</b></td><td>Host de ASP.NET en memoria para tests de integración HTTP reales sin Docker.</td></tr>
+        <tr><td><b>OpenTelemetry / Prometheus</b></td><td>Telemetría (métricas/trazas) expuesta en <code>/metrics</code> para scraping de Prometheus.</td></tr>
+        <tr><td><b>Kustomize / Component</b></td><td>Plantillas de K8s con parches por ambiente; un Component inyecta el env compartido a los 6 deployments.</td></tr>
+        <tr><td><b>Consistencia eventual</b></td><td>Aceptar datos huérfanos temporalmente (JobId sin validar) a cambio de no acoplar servicios.</td></tr>
+        <tr><td><b>Self-scoped</b></td><td>Endpoint cuya autorización es «el recurso debe ser del usuario del token» (resolución sub→candidato).</td></tr>
+        <tr><td><b>Single-flight</b></td><td>Una sola ejecución de refresh aunque varias llamadas fallen 401 a la vez; las demás esperan.</td></tr>
+    </table>
+
+    <footer>
+        Guía de estudio generada como parte del proyecto · fuentes: <code>docs/architecture.md</code>, <code>docs/learn/*</code>, <code>docs/sessions/*</code> y el código real.<br/>
+        Abre este archivo en cualquier navegador — no necesita servidor ni internet. Última actualización: 2026-12-07.
+    </footer>
+</section>
+
+</main>
+</div>
+<script>
+/* ============================================================
+   Guía de estudio interactiva — toda la lógica (vanilla JS)
+   ============================================================ */
+(function () {
+    "use strict";
+
+    /* ---------- 1. Diagrama interactivo ---------- */
+    var NODE_DATA = {
+        frontend: {
+            title: "Frontend — SPA React 19 + Vite + TypeScript",
+            badges: '<span class="badge purple">React 19</span><span class="badge purple">TanStack Query</span><span class="badge purple">RHF + Zod</span><span class="badge purple">Zustand</span>',
+            body:
+                "<p><b>Qué es:</b> la única interfaz de usuario. Una SPA que habla con los 6 servicios por HTTP, lleva el JWT del usuario y renueva el access token automáticamente (interceptor 401 → refresh → retry single-flight).</p>" +
+                "<p><b>Cómo está organizada:</b> por features (13 carpetas en <code>src/features</code>), cada una con sus pages/components/hooks/api/types. El Dashboard no tiene backend: agrega en el cliente con React Query.</p>" +
+                "<p><b>Decisiones:</b> sin BFF ni gateway propio (deliberado: el proyecto quiere mostrar cómo se consume un servicio real); code-splitting por ruta (entry de 102 kB); formularios validados con Zod en el MISMO criterio que FluentValidation en el servidor.</p>"
+        },
+        auth: {
+            title: "auth-service — identidad y credenciales",
+            badges: '<span class="badge blue">:5000</span><span class="badge">User</span><span class="badge">RefreshToken</span>',
+            body:
+                "<p><b>Qué es:</b> el único emisor de JWT. Registro, login (access 1h + refresh 7d con rotación), recuperación de password, cambio de password (revoca todas las sesiones) y administración de usuarios/roles.</p>" +
+                "<p><b>Decisión clave:</b> primer usuario registrado = Admin (self-hosted). El hash del refresh token se guarda como SHA-256; si un token rotado se reutiliza, se revocan todos (detección de robo).</p>" +
+                "<p><b>Por qué importa al resto:</b> los otros 5 servicios solo VALIDAN el mismo JWT (misma clave/issuer/audience) — el frontend no «inicia sesión» con cada uno.</p>"
+        },
+        job: {
+            title: "job-service — catálogo de vacantes",
+            badges: '<span class="badge blue">:5001</span><span class="badge">Job</span><span class="badge">JobInsight (caché IA)</span>',
+            body:
+                "<p><b>Qué es:</b> las vacantes: CRUD paginado, ciclo de vida Draft → Published → Closed/Archived, duplicar, y las primeras features de IA (insights + extracción de skills).</p>" +
+                "<p><b>Decisión clave:</b> <code>GET /jobs</code> quedó abierto a cualquier rol autenticado — el candidato navega el catálogo y aplica desde ahí. El resto de la gestión es Admin/Recruiter.</p>" +
+                "<p><b>Patrón:</b> <code>JobInsight</code> es caché regenerable: lo que produce la IA nunca es fuente de verdad.</p>"
+        },
+        candidate: {
+            title: "candidate-service — el dominio ATS",
+            badges: '<span class="badge blue">:5002</span><span class="badge">Candidate</span><span class="badge">JobApplication</span><span class="badge">Offer</span><span class="badge">Notification</span>',
+            body:
+                "<p><b>Qué es:</b> candidatos, CVs (upload/parsing con IA), el pipeline de aplicaciones (máquina de estados), las ofertas con salario y respuesta, notificaciones in-app y el matching determinístico + re-ranking IA.</p>" +
+                "<p><b>Decisiones clave:</b> propiedad por diseño (los endpoints del candidato resuelven sub→candidato; el candidateId jamás viaja por URL); notificaciones en la misma transacción que el cambio de estado; «una oferta activa por aplicación» validada en el handler (una UNIQUE filtrada rompería con EF InMemory).</p>" +
+                "<p><b>Invariantes en el dominio:</b> no saltar estados, terminales inmutables, no responder ofertas expiradas — todo como métodos de la entidad, no como validaciones en el controller.</p>"
+        },
+        company: {
+            title: "company-service — empresas y contactos",
+            badges: '<span class="badge blue">:5003</span><span class="badge">Company</span><span class="badge">CompanyContact</span>',
+            body:
+                "<p><b>Qué es:</b> CRUD paginado de empresas con contactos. El ejemplo canónico de validación de negocio dentro de FluentValidation: la unicidad del TaxId se chequea async contra el repositorio en el validator, no en el endpoint.</p>"
+        },
+        interview: {
+            title: "interview-service — entrevistas y feedback",
+            badges: '<span class="badge blue">:5004</span><span class="badge">Interview</span><span class="badge">InterviewFeedback</span><span class="badge">InterviewQuestionSet</span>',
+            body:
+                "<p><b>Qué es:</b> agendar entrevistas (con reglas de solapamiento de agenda en el dominio → 409), registrar feedback estructurado (scores 1-5 + recomendación del enum) y dos features de IA: generador de preguntas y resumen agregado de feedbacks con semáforo de 5 niveles.</p>" +
+                "<p><b>Decisión:</b> el feedback es value object con invariantes, no texto libre — así el resumen IA puede normalizarlo contra el enum.</p>"
+        },
+        ai: {
+            title: "ai-service — gateway LLM + vector store",
+            badges: '<span class="badge blue">:5005</span><span class="badge green">POST /api/llm/complete</span><span class="badge green">/api/search (pgvector)</span>',
+            body:
+                "<p><b>Qué es:</b> el único punto de salida hacia la IA. Los 3 servicios consumidores enrutan sus completions aquí cuando <code>Ai:GatewayUrl</code> está configurado; el JWT del usuario se propaga para que el gateway aplique los mismos roles.</p>" +
+                "<p><b>Qué añadió al sistema:</b> routing de modelos por tarea (<code>Ai:Models:{Tarea}</code> con fallback), contador de costos <code>llm.completions{task, model}</code> en Prometheus, y la búsqueda semántica: embeddings de 768 dims (nomic-embed-text) en pgvector, consulta por distancia coseno.</p>" +
+                "<p><b>Por qué nació:</b> el criterio estaba escrito en el roadmap antes de construirlo: «cuando la plataforma necesite un vector store propio, el cimiento LLM se extrae a un servicio». Cumplido, se ejecutó.</p>"
+        },
+        blocks: {
+            title: "BuildingBlocks — la infraestructura compartida",
+            badges: '<span class="badge">Serilog + CorrelationId</span><span class="badge">Health checks</span><span class="badge">DomainException → RFC7807</span><span class="badge">JWT auth</span><span class="badge">Rate limit</span><span class="badge">CORS</span><span class="badge">OpenTelemetry</span><span class="badge">ILlmClient / IFileStorage</span>',
+            body:
+                "<p><b>Qué es:</b> tres paquetes (Application / Infrastructure / Domain-vacío) que los 6 servicios usan idénticos. <code>AddPlatformInfrastructure(serviceName)</code> configura en cada servicio: logging estructurado con correlation id, health checks (live/ready), Options con fail-fast, autenticación JWT, CORS, rate limiting, compresión, security headers, Swagger, y observabilidad (métricas /metrics + trazas OTLP opt-in).</p>" +
+                "<p><b>El punto didáctico:</b> una política transversal se cambia UNA vez aquí y aplica a los 6 servicios. La auditoría de permisos, el estilo de errores y la observabilidad fueron posibles porque todo esto vivía centralizado.</p>"
+        },
+        postgres: {
+            title: "Postgres 17 + pgvector",
+            badges: '<span class="badge orange">una BD por servicio</span><span class="badge orange">imagen pgvector/pgvector:pg17</span>',
+            body:
+                "<p><b>Qué es:</b> un único servidor Postgres con UNA base de datos por servicio (database-per-service): <code>authdb</code>, <code>jobdb</code>, <code>candidatedb</code>, <code>companydb</code>, <code>interviewdb</code>, <code>aiservicedb</code>. La imagen incluye pgvector para los embeddings.</p>" +
+                "<p><b>Decisión:</b> database-per-service permite que cada esquema evolucione sin bloquear a los demás. El costo —no hay JOINs entre servicios— es el tema central del proyecto: consistencia eventual (JobId sin validar), notificaciones locales, sin event bus en v1.</p>"
+        },
+        ollama: {
+            title: "Ollama — la IA local",
+            badges: '<span class="badge green">llama3.2</span><span class="badge green">nomic-embed-text</span><span class="badge">sin datos a la nube</span>',
+            body:
+                "<p><b>Qué es:</b> un servidor de LLMs que corre en la máquina del desarrollador (puerto 11434, fuera de Docker). <code>llama3.2</code> genera el chat/completions; <code>nomic-embed-text</code> genera los embeddings (los modelos de chat no generan embeddings en este setup).</p>" +
+                "<p><b>Por qué local:</b> costo cero, privacidad total (los CVs nunca salen de la máquina) y cero dependencias externas en tests. <code>Ai:Enabled=false</code> por defecto: sin Ollama, la plataforma sigue 100% funcional y los endpoints IA responden 409 explicando cómo activarla.</p>"
+        }
+    };
+
+    var panel = document.getElementById("diagram-panel");
+    document.querySelectorAll(".node").forEach(function (g) {
+        g.addEventListener("click", function () {
+            document.querySelectorAll(".node").forEach(function (n) { n.classList.remove("selected"); });
+            g.classList.add("selected");
+            var d = NODE_DATA[g.getAttribute("data-node")];
+            if (d) {
+                panel.innerHTML = "<h4>" + d.title + "</h4><div class='pill-row'>" + d.badges + "</div>" + d.body;
+            }
+        });
+    });
+
+    /* ---------- 2. Máquina de estados del pipeline ---------- */
+    var smSteps = ["Applied", "Reviewing", "Interviewing", "Offered"];
+    var smIdx = -1; // -1 = aún no existe la aplicación
+    var smDone = false;
+    var smLog = document.getElementById("sm-log");
+    var smStates = document.querySelectorAll("#sm-states .sm-state");
+
+    function smPaint() {
+        smStates.forEach(function (s) {
+            s.classList.remove("active", "terminal-active");
+            var st = s.getAttribute("data-st");
+            var i = smSteps.indexOf(st);
+            if (i > -1 && i <= smIdx) s.classList.add("active");
+            if (st === "Accepted" && smDone === "accepted") s.classList.add("terminal-active");
+            if (st === "Rejected" && smDone === "rejected") s.classList.add("terminal-active");
+            if (st === "Withdrawn" && smDone === "withdrawn") s.classList.add("terminal-active");
+        });
+        document.getElementById("sm-next").disabled = smIdx >= smSteps.length - 1 || !!smDone;
+        ["sm-reject", "sm-withdraw", "sm-accept", "sm-decline"].forEach(function (id) {
+            document.getElementById(id).disabled = !!smDone || smIdx < 0;
+        });
+        document.getElementById("sm-accept").disabled = document.getElementById("sm-accept").disabled || smIdx !== 3;
+        document.getElementById("sm-decline").disabled = document.getElementById("sm-decline").disabled || smIdx !== 3;
+    }
+    function smSay(msg) { smLog.textContent = (smLog.textContent ? smLog.textContent + "\n" : "") + msg; }
+
+    document.getElementById("sm-next").addEventListener("click", function () {
+        if (smIdx === -1) {
+            smIdx = 0;
+            smSay("POST /api/applications → la aplicación nace en 'Applied' (una activa por candidato+vacante).");
+        } else if (smIdx < smSteps.length - 1) {
+            var from = smSteps[smIdx], to = smSteps[smIdx + 1];
+            var verb = to === "Reviewing" ? "start-review" : to === "Interviewing" ? "to-interviewing" : "offer";
+            smIdx++;
+            smSay("POST /api/applications/{id}/" + verb + " → '" + from + "' pasa a '" + to + "'" +
+                (to === "Offered" ? " (y se crea la Offer con salario y expiración)." : "."));
+        }
+        smPaint();
+    });
+    function smTerminal(kind, msg) {
+        smDone = kind;
+        smSay(msg);
+        smPaint();
+    }
+    document.getElementById("sm-reject").addEventListener("click", function () {
+        smTerminal("rejected", "POST /reject → 'Rejected'. La aplicación es TERMINAL: EnsureNotTerminal() impedirá cualquier cambio futuro (409).");
+    });
+    document.getElementById("sm-withdraw").addEventListener("click", function () {
+        smTerminal("withdrawn", "POST /withdraw (el candidato, de SU aplicación) → 'Withdrawn'. También terminal e inmutable.");
+    });
+    document.getElementById("sm-accept").addEventListener("click", function () {
+        smTerminal("accepted", "POST /offer/accept → la Offer pasa a 'Accepted'. La aplicación ya estaba en su estado final 'Offered'.");
+    });
+    document.getElementById("sm-decline").addEventListener("click", function () {
+        smTerminal("declined-ok", "POST /offer/decline → la Offer pasa a 'Declined'. La aplicación queda en 'Offered'; la empresa decide después.");
+        smDone = "declined";
+    });
+    document.getElementById("sm-reset").addEventListener("click", function () {
+        smIdx = -1; smDone = false;
+        smLog.textContent = "// El log de transiciones aparecerá aquí…";
+        smPaint();
+    });
+    smPaint();
+
+    /* ---------- 3. Secuencia del gateway LLM ---------- */
+    var seqSteps = document.querySelectorAll("#seq-steps .seq-step");
+    var seqIdx = 0;
+    var seqCounter = document.getElementById("seq-counter");
+    function seqPaint() {
+        seqSteps.forEach(function (s, i) { s.classList.toggle("on", i < seqIdx); });
+        seqCounter.textContent = "paso " + seqIdx + " / " + seqSteps.length;
+        document.getElementById("seq-next").disabled = seqIdx >= seqSteps.length;
+    }
+    document.getElementById("seq-next").addEventListener("click", function () { seqIdx++; seqPaint(); });
+    document.getElementById("seq-reset").addEventListener("click", function () { seqIdx = 0; seqPaint(); });
+    seqPaint();
+
+    /* ---------- 4. Simulación de embeddings ---------- */
+    var canvas = document.getElementById("embed-canvas");
+    var ctx = canvas.getContext("2d");
+    var running = true;
+    var angle = 0;
+    var barEl = null;
+
+    // Documento fijo (proyección 2D de un vector 768d imaginario)
+    var doc = { x: 0.72, y: -0.42 };
+
+    function drawEmbed() {
+        var w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        var cx = w * 0.30, cy = h / 2, R = Math.min(w, h) * 0.34;
+
+        // círculo unitario
+        ctx.strokeStyle = "#30363d";
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+        // ejes
+        ctx.strokeStyle = "#21262d";
+        ctx.beginPath(); ctx.moveTo(cx - R - 14, cy); ctx.lineTo(cx + R + 14, cy);
+        ctx.moveTo(cx, cy - R - 14); ctx.lineTo(cx, cy + R + 14); ctx.stroke();
+
+        // vector documento (naranja)
+        var dx = cx + doc.x * R, dy = cy - doc.y * R;
+        ctx.strokeStyle = "#d29922"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(dx, dy); ctx.stroke();
+        ctx.fillStyle = "#d29922";
+        ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "13px sans-serif"; ctx.fillText("documento (CV indexado)", dx + 10, dy - 8);
+
+        // vector consulta (azul, rota)
+        var qx = Math.cos(angle), qy = Math.sin(angle);
+        var px = cx + qx * R, py = cy - qy * R;
+        ctx.strokeStyle = "#58a6ff"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = "#58a6ff";
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText("consulta «backend microservicios»", px + 10, py + 14);
+
+        // arco del ángulo
+        ctx.strokeStyle = "#a371f7"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.atan2(doc.y, doc.x), -angle, angle > Math.atan2(doc.y, doc.x)); ctx.stroke();
+
+        // similitud coseno
+        var cos = qx * doc.x + qy * doc.y;
+        var labelX = w * 0.66;
+        ctx.fillStyle = "#8b949e"; ctx.font = "14px sans-serif";
+        ctx.fillText("similitud = cos(θ) = " + cos.toFixed(3), labelX, h / 2 - 34);
+        ctx.fillText("(en pgvector: 1 - (a <=> b))", labelX, h / 2 - 14);
+        // barra
+        ctx.strokeStyle = "#30363d";
+        ctx.strokeRect(labelX, h / 2 + 4, 200, 18);
+        ctx.fillStyle = cos > 0.7 ? "#3fb950" : cos > 0.25 ? "#d29922" : "#f85149";
+        ctx.fillRect(labelX, h / 2 + 4, 200 * Math.max(0, cos), 18);
+        ctx.fillStyle = "#8b949e"; ctx.font = "12px sans-serif";
+        ctx.fillText("score alto → aparece primero en la búsqueda", labelX, h / 2 + 44);
+
+        angle += 0.004;
+    }
+    function loop() { if (running) drawEmbed(); requestAnimationFrame(loop); }
+    loop();
+    document.getElementById("embed-toggle").addEventListener("click", function () {
+        running = !running;
+        this.textContent = running ? "⏸ Pausar" : "▶ Reanudar";
+    });
+
+    /* ---------- 5. Scrollspy + buscador de navegación ---------- */
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll("#nav a"));
+    var sections = navLinks
+        .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+        .filter(Boolean);
+
+    var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) {
+                navLinks.forEach(function (a) {
+                    a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+                });
+            }
+        });
+    }, { rootMargin: "-10% 0px -75% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+
+    document.getElementById("nav-search").addEventListener("input", function () {
+        var q = this.value.trim().toLowerCase();
+        navLinks.forEach(function (a) {
+            var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+            a.style.display = hit ? "" : "none";
+        });
+    });
+})();
+</script>
+</body>
+</html>
